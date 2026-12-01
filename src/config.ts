@@ -24,12 +24,15 @@ export const DEFAULT_PALETTE: PaletteId = 'cobalto';
 
 /**
  * Cloudflare Web Analytics (cookieless, no consent banner needed).
- * Off by default: the site makes no third-party requests. To enable it, paste
- * the token from the Cloudflare dashboard and set `enabled: true`; the CSP in
- * dist/_headers is widened automatically for its two origins.
+ * With `enabled`, the CSP in dist/_headers allows its two origins.
+ * - `injectedByPages`: the Pages project has Web Analytics on in automatic
+ *   mode, so Cloudflare adds the beacon to every page at the edge; the site
+ *   must not add a second one (double counting).
+ * - Otherwise the site adds the beacon itself, with `token`.
  */
 export const ANALYTICS = {
   enabled: true,
+  injectedByPages: true,
   // Site token of the maximilianokerps Pages project (public: it ships in every page).
   token: '67565512e02f4f0e864c924e9b4eca95',
 };

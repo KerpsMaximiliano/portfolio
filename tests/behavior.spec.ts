@@ -14,20 +14,12 @@ const trackErrors = (page: Page) => {
 };
 
 test('no console errors or CSP violations on key pages', async ({ page }) => {
-  // Cloudflare Web Analytics: the CSP must let its beacon load, but from
-  // localhost its reports fail CORS, so an empty stand-in replaces it here.
-  const beacons: string[] = [];
-  await page.route('https://static.cloudflareinsights.com/**', (route) => {
-    beacons.push(route.request().url());
-    return route.fulfill({ contentType: 'text/javascript', body: '' });
-  });
   const errors = trackErrors(page);
   for (const route of ['/', '/proyectos/laia/', '/proyectos/muvin/', '/formacion/', '/contacto/', '/en/']) {
     await page.goto(route);
     await page.waitForLoadState('networkidle');
   }
   expect(errors).toEqual([]);
-  expect(beacons.length).toBeGreaterThan(0);
 });
 
 test('only the first section fills the screen; the others size to their content', async ({ page, isMobile }) => {

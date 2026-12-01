@@ -149,3 +149,19 @@ test('icons and web app manifest exist and are linked', () => {
   const home = pages.find((p) => p.path === '/')!.html;
   for (const link of ['href="/favicon.ico"', 'rel="apple-touch-icon"', 'rel="manifest"']) expect(home).toContain(link);
 });
+
+test('Cloudflare Web Analytics: the CSP allows its beacon, and at most one beacon per page', async () => {
+  const { ANALYTICS } = await import('../src/config');
+  const headers = readFileSync(join(OUT, '_headers'), 'utf8');
+  const html = readFileSync(join(OUT, 'index.html'), 'utf8');
+  const own = (html.match(/cloudflareinsights\.com\/beacon/g) ?? []).length;
+  if (!ANALYTICS.enabled) {
+    expect(headers).not.toContain('cloudflareinsights.com');
+    expect(own).toBe(0);
+    return;
+  }
+  expect(headers).toMatch(/script-src[^\n]*https:\/\/static\.cloudflareinsights\.com/);
+  expect(headers).toMatch(/connect-src[^\n]*https:\/\/cloudflareinsights\.com/);
+  // Pages injects its own beacon at the edge: the page must not add a second.
+  expect(own).toBe(ANALYTICS.injectedByPages ? 0 : 1);
+});

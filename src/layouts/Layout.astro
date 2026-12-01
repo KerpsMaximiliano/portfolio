@@ -151,7 +151,7 @@ const fontFace = `@font-face{font-family:'Inter Tight';font-style:normal;font-di
     {expectId && <link rel="expect" href={`#${expectId}`} blocking="render" />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {
-      ANALYTICS.enabled && ANALYTICS.token && (
+      ANALYTICS.enabled && !ANALYTICS.injectedByPages && ANALYTICS.token && (
         <script
           defer
           src="https://static.cloudflareinsights.com/beacon.min.js"
