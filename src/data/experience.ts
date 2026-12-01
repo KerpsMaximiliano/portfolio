@@ -285,8 +285,8 @@ const entries: Experience[] = [
     },
     stack: ['angular', 'typescript', 'drupal', 'php', 'powerbi', 'accessibility', 'scrum', 'tech-lead', 'gitlab'],
     role: {
-      es: 'Desarrollador Frontend, Líder Técnico y Scrum Master',
-      en: 'Frontend Developer, Tech Lead and Scrum Master',
+      es: 'Desarrollador Full-stack, Líder Técnico y Scrum Master',
+      en: 'Full-stack Developer, Tech Lead and Scrum Master',
     },
     start: '2022-10',
     end: '2023-09',
@@ -294,8 +294,8 @@ const entries: Experience[] = [
     mode: 'onsite',
     bullets: [
       {
-        es: '**Lideré el desarrollo de un sistema de inventario** en Angular, en un equipo de unas 8 personas.',
-        en: '**Led an Angular inventory system** in a team of about 8 people.',
+        es: '**Lideré el proyecto AMS para Sancor Salud** como desarrollador full-stack y líder de un equipo de unas 8 personas, a cargo de la gestión técnica.',
+        en: '**Led the AMS project for Sancor Salud** as full-stack developer and lead of a team of about 8 people, in charge of technical management.',
       },
       {
         es: 'Propuse Scrum en mi equipo y terminó **adoptado en toda la empresa**.',

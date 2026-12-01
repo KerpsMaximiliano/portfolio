@@ -640,8 +640,8 @@ export const projects: Project[] = [
       en: 'Centralize management in a single module integrated with the main application.',
     },
     role: {
-      es: 'Empecé como desarrollador Angular y pasé a liderar el equipo de frontend, junto a análisis funcional y backend.',
-      en: 'Started as an Angular developer and went on to lead the frontend team, working with business analysts and backend.',
+      es: 'Desarrollador full-stack y líder del equipo, a cargo de la gestión técnica, junto a análisis funcional.',
+      en: 'Full-stack developer and team lead, in charge of technical management, working with business analysts.',
     },
     contributions: [
       {
