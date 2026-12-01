@@ -1,0 +1,532 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import Icon from '../Icon.astro';
+import ExtLink from '../ExtLink.astro';
+import { t } from '../../i18n/ui';
+import { sectionAlternates } from '../../i18n/paths';
+import { education, languages } from '../../data/profile';
+import { certificates, issuers, issuerSlug, topics } from '../../data/certificates';
+import { monthLabel } from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const byTopic = topics
+  .map((tp) => ({ ...tp, count: certificates.filter((c) => c.topic === tp.id).length }))
+  .filter((tp) => tp.count)
+  .sort((a, b) => b.count - a.count);
+const maxTopic = Math.max(...byTopic.map((tp) => tp.count));
+// Certificates grouped by technology (topic), largest group first; newest first inside each.
+const groups = byTopic.map((tp) => ({ ...tp, items: certificates.filter((c) => c.topic === tp.id) }));
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  { id: 'certs', label: ui.education.certificates },
+  ...groups.map((g) => ({ id: `certs-${g.id}`, label: g.label[lang] })),
+];
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.education.title} | Maximiliano Kerps`}
+  description={ui.education.intro}
+  alternates={sectionAlternates('education')}
+  section="education"
+>
+  <SectionRail label={ui.rail.label} items={railItems} labels="all" />
+
+  <PageHero lang={lang} title={ui.education.title} lede={ui.education.intro} crumbs={[{ label: ui.education.title }]}>
+    <p class="total hero-total"><span>{certificates.length}</span> {ui.education.total}</p>
+    <section class="langs" aria-labelledby="langs-title">
+      <h2 id="langs-title" class="mono panel-title">{ui.education.languages}</h2>
+      <dl class="lang-list">
+        {
+          languages.map((l) => (
+            <div>
+              <dt>{l.name[lang]}</dt>
+              <dd class="muted">{l.level[lang]}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section id="formal" class="formal-panel" aria-labelledby="formal-title" slot="aside">
+      <h2 id="formal-title" class="mono panel-title">{ui.education.formal}</h2>
+      <ol class="formal">
+        {
+          education.map((e) => (
+            <li class="card degree">
+              <Icon name="award" size={22} />
+              <h3 class="d-title">{e.title[lang]}</h3>
+              <p class="d-school">{e.school}</p>
+              <p class="d-dates mono muted">{e.dates}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>  </PageHero>
+
+  <section id="certs" class="section section-alt" aria-labelledby="certs-title">
+    <div class="container block">
+      <div class="certs-head">
+        <h2 id="certs-title" class="h2">{ui.education.certificates}</h2>
+        <p class="total"><span>{certificates.length}</span> {ui.education.total}</p>
+      </div>
+
+      <!--
+        Two filters that combine: topic (the bars are buttons) and platform.
+        Without JavaScript the buttons stay disabled and the full list shows.
+      -->
+      <div class="overview" data-cert-filters>
+        <section aria-labelledby="by-topic" class="card panel">
+          <div class="panel-head">
+            <h3 id="by-topic" class="mono panel-title">{ui.education.byTopic}</h3>
+            <button type="button" class="reset" data-topic="" aria-pressed="true" disabled>
+              {ui.education.allTopics}
+            </button>
+          </div>
+          <div role="group" aria-label={ui.education.filterTopic}>
+            <ul class="bars">
+              {
+                byTopic.map((tp) => (
+                  <li>
+                    <button type="button" class="bar" data-topic={tp.id} aria-pressed="false" disabled>
+                      <span class="b-label">{tp.label[lang]}</span>
+                      <span class="b-track" aria-hidden="true">
+                        <span class="b-fill" style={`--w:${(tp.count / maxTopic) * 100}%`} />
+                      </span>
+                      <span class="b-num mono">{tp.count}</span>
+                    </button>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="by-issuer" class="card panel">
+          <h3 id="by-issuer" class="mono panel-title">{ui.education.byIssuer}</h3>
+          <div class="issuers" role="group" aria-label={ui.education.filter}>
+            <button type="button" class="issuer" data-issuer="" aria-pressed="true" disabled>
+              <span>{ui.education.all}</span>
+              <span class="mono">{certificates.length}</span>
+            </button>
+            {
+              issuers.map((is) => (
+                <button type="button" class="issuer" data-issuer={issuerSlug(is.name)} aria-pressed="false" disabled>
+                  <span>{is.name}</span>
+                  <span class="mono">{is.count}</span>
+                </button>
+              ))
+            }
+          </div>
+        </section>
+      </div>
+
+      <p class="shown mono" role="status" data-cert-status data-of={ui.education.shown}>
+        {ui.education.shown.replace('{n}', String(certificates.length)).replace('{total}', String(certificates.length))}
+      </p>
+
+      <!-- Grouped by technology (topic), each group a rail entry; the filters hide items and empty groups. -->
+      <div class="cert-groups" data-cert-list>
+        {
+          groups.map((g) => (
+            <section id={`certs-${g.id}`} class="cert-group" data-cert-group aria-labelledby={`certs-${g.id}-title`}>
+              <h3 id={`certs-${g.id}-title`} class="group-title">
+                <span>{g.label[lang]}</span>
+                <span class="mono muted group-count">{g.items.length}</span>
+              </h3>
+              <ol class="cert-list">
+                {g.items.map((c) => (
+                  <li class="cert" data-issuer={issuerSlug(c.issuer)} data-topic={c.topic}>
+                    <span class="c-name">{c.name}</span>
+                    <span class="c-meta mono muted">
+                      {c.issuer} · {monthLabel(c.date, lang)}
+                    </span>
+                    {c.url ? (
+                      <ExtLink class="c-link" href={c.url} lang={lang}>
+                        <span>{ui.education.credential}</span>
+                        <span class="visually-hidden">: {c.name}</span>
+                      </ExtLink>
+                    ) : (
+                      <span class="c-link muted" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import '../../scripts/certificates';
+</script>
+
+<style>
+  .block {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  /* Degrees: a compact column beside the hero text. */
+  .formal-panel {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .formal {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .degree {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    padding: 1rem 1.2rem;
+    color: var(--ink);
+  }
+
+  .degree :global(svg) {
+    grid-row: 1 / span 2;
+    align-self: start;
+    color: var(--accent);
+  }
+
+  .d-title {
+    font-size: var(--step-0);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .d-dates {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .d-school {
+    grid-column: 2 / -1;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .certs-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .total {
+    color: var(--muted);
+  }
+
+  .total span {
+    font-size: var(--step-3);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+
+  /* Languages: one per line, name and level. */
+  .langs {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .lang-list {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .lang-list > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .lang-list dt {
+    min-width: 6rem;
+    font-weight: 650;
+  }
+
+  /* Topic card across the full width, the platform filter right below it. */
+  .overview {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .panel {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: 1.25rem 1.4rem;
+  }
+
+  .panel-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .bars {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    gap: 0.3rem 2.5rem;
+  }
+
+  .bars li {
+    display: grid;
+  }
+
+  /* Each topic row is a toggle button: label, bar and count. */
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(8rem, 15rem) 1fr 2rem;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.6rem;
+    margin-inline: -0.6rem;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .bar[disabled] {
+    cursor: default;
+  }
+
+  .bar:not([disabled]):hover {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--accent-soft) 40%, var(--surface));
+  }
+
+  .bar[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+    background: var(--accent-soft);
+  }
+
+  .bar[aria-pressed='true'] .b-label {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .reset {
+    min-height: 2.25rem;
+    padding: 0.25rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .reset[disabled] {
+    cursor: default;
+  }
+
+  .reset:not([disabled]):hover {
+    border-color: var(--ink);
+  }
+
+  .reset[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .shown {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .b-label {
+    font-size: 0.9rem;
+  }
+
+  .b-track {
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    overflow: hidden;
+  }
+
+  .b-fill {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
+  .b-num {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  @media (max-width: 30rem) {
+    .bar {
+      grid-template-columns: 1fr 2rem;
+    }
+
+    .b-track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  .issuers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .issuer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .issuer[disabled] {
+    cursor: default;
+  }
+
+  .issuer:not([disabled]):hover {
+    border-color: var(--ink);
+  }
+
+  .issuer[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .cert-groups {
+    display: grid;
+    gap: 2.25rem;
+  }
+
+  .cert-group {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .cert-group[hidden] {
+    display: none;
+  }
+
+  .group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: var(--step-1);
+    font-weight: 650;
+  }
+
+  .group-count {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* Two columns on desktop: the full list in half the height. */
+  .cert-list {
+    list-style: none;
+    display: grid;
+    column-gap: 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .cert-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cert {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cert[hidden] {
+    display: none;
+  }
+
+  .c-name {
+    font-weight: 600;
+  }
+
+  .c-meta {
+    grid-column: 1;
+    font-size: 0.78rem;
+  }
+
+  .cert :global(.c-link) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 36rem) {
+    .cert {
+      grid-template-columns: 1fr;
+    }
+
+    .cert :global(.c-link) {
+      grid-column: 1;
+      grid-row: auto;
+      min-height: 2rem;
+    }
+  }
+</style>

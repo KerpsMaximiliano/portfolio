@@ -1,0 +1,52 @@
+---
+/**
+ * Navigation trail. Top-level pages (one item) get only a "back to home" link:
+ * "Inicio / Contacto" above a "Contacto" title repeats itself. Deeper pages
+ * show the parent trail ("Proyectos / LaIA") without the home root.
+ *
+ * Search engines get the full trail (home first) as a BreadcrumbList.
+ */
+import Icon from './Icon.astro';
+import { t } from '../i18n/ui';
+import { paths } from '../i18n/paths';
+import type { Lang } from '../i18n/types';
+import { breadcrumbNode } from '../lib/jsonld';
+
+interface Props {
+  lang: Lang;
+  /** Intermediate levels; the last item is the current page (no href). */
+  items: Array<{ label: string; href?: string }>;
+}
+
+const { lang, items } = Astro.props;
+const ui = t(lang);
+const deep = items.length > 1;
+const trail = {
+  '@context': 'https://schema.org',
+  ...breadcrumbNode([
+    { name: ui.home, path: paths.home(lang) },
+    ...items.map((item) => ({ name: item.label, path: item.href ?? Astro.url.pathname })),
+  ]),
+};
+---
+
+{
+  deep ? (
+    <nav aria-label={ui.breadcrumb} class="crumbs mono">
+      <ol>
+        {items.map((item) => (
+          <li>{item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}</li>
+        ))}
+      </ol>
+    </nav>
+  ) : (
+    <p class="crumbs mono">
+      <a href={paths.home(lang)}>
+        <Icon name="arrowLeft" size={16} />
+        <span>{ui.backHome}</span>
+      </a>
+    </p>
+  )
+}
+
+<script type="application/ld+json" set:html={JSON.stringify(trail)} />

@@ -1,0 +1,170 @@
+/* Command palette (scripts/palette.ts). Loaded with the palette, not on page load. */
+.palette {
+  width: min(40rem, calc(100vw - 2rem));
+  max-height: min(36rem, calc(100svh - 4rem));
+  margin: clamp(1rem, 12vh, 7rem) auto auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 0.15rem);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.palette::backdrop {
+  background: rgb(11 15 23 / 0.45);
+}
+
+.pal-box {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  max-height: inherit;
+}
+
+.pal-field {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.75rem 0.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.pal-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.pal-field input:focus {
+  outline: none;
+}
+
+.pal-field:focus-within {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.pal-field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.pal-close {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Same key style as the header shortcut: even border, depth as an inset shadow, text centered. */
+.palette kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 1.35rem;
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--bg);
+  box-shadow: inset 0 -1px 0 var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.pal-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem;
+}
+
+.pal-group {
+  padding: 0.65rem 0.6rem 0.3rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pal-option {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pal-option[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+
+.pal-title {
+  font-weight: 600;
+}
+
+.pal-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-empty {
+  padding: 1.25rem 1rem;
+  color: var(--muted);
+}
+
+.pal-empty[hidden] {
+  display: none;
+}
+
+.pal-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.pal-hints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .palette[open] {
+    animation: pal-in 180ms var(--ease-out);
+  }
+
+  @keyframes pal-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.99);
+    }
+  }
+}
+
+@media (max-width: 36rem) {
+  .pal-hints {
+    display: none;
+  }
+}

@@ -1,0 +1,14 @@
+---
+import TechView from '../../../components/views/TechView.astro';
+import { pagedTechIds } from '../../../lib/derive';
+import { getCategory, getTech } from '../../../data/tech';
+
+export function getStaticPaths() {
+  // Listed entries in use, studied ones and the AI tools (see pagedTechIds).
+  return pagedTechIds().map((id) => ({ params: { category: getCategory(getTech(id).kind).slug.es, id } }));
+}
+
+const { id } = Astro.params as { id: string };
+---
+
+<TechView lang="es" id={id} />

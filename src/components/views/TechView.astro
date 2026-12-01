@@ -1,0 +1,395 @@
+---
+import { titleOf } from '../../data/projects';
+import { shortOf } from '../../data/experience';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import Icon from '../Icon.astro';
+import TechIcon from '../TechIcon.astro';
+import TechChip from '../TechChip.astro';
+import ProjectCard from '../ProjectCard.astro';
+import Stats from '../Stats.astro';
+import ExtLink from '../ExtLink.astro';
+import { certificatesFor } from '../../data/certificates';
+import { t } from '../../i18n/ui';
+import { paths, alternatesFor } from '../../i18n/paths';
+import { getCategory } from '../../data/tech';
+import { industries } from '../../data/industries';
+import {
+  techUsage,
+  techName,
+  usedTech,
+  usedOfKind,
+  periodLabel,
+  monthLabel,
+  orgNoun,
+  usageIndustries,
+  categoryLinkAddsValue,
+  ORG_LABEL,
+  type Stat,
+} from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+  id: string;
+}
+
+const { lang, id } = Astro.props;
+const ui = t(lang);
+const u = techUsage(id);
+const name = techName(u.tech, lang);
+const kind = getCategory(u.tech.kind);
+const siblings = usedTech()
+  .filter((x) => x.tech.kind === u.tech.kind && x.tech.id !== id)
+  .sort((a, b) => b.weight - a.weight)
+  .slice(0, 12);
+
+// Evidence, not time: where it was applied. A count of 1 says nothing: the name instead.
+const one = (n: number, label1: string, labelN: string, name1: string, href1?: string): Stat =>
+  n === 1 ? { label: label1, value: name1, ...(href1 ? { href: href1 } : {}) } : { label: labelN, value: String(n) };
+const inds = usageIndustries(u);
+// Studied entries (no professional use): no evidence block, a "studied" tag instead.
+const studied = u.tech.evidence === 'study';
+const stats: Stat[] = studied ? [] : [
+  u.projects.length
+    ? one(u.projects.length, ui.tech.project, ui.tech.projects, titleOf(u.projects[0]!, lang), paths.project(lang, u.projects[0]!.slug))
+    : undefined,
+  one(u.experiences.length, orgNoun(u.experiences, lang), orgNoun(u.experiences, lang), shortOf(u.experiences[0]!, lang), paths.experience(lang, u.experiences[0]!.id)),
+  inds.length ? one(inds.length, ui.experience.industry, ui.experience.industries, industries[inds[0]!][lang]) : undefined,
+].filter((s): s is Stat => Boolean(s));
+const orgNames = u.experiences.map((e) => shortOf(e, lang)).join(', ');
+/*
+ * "Where": when every organization listed already has one of the projects
+ * listed (each project card names and links its organization), the
+ * organization cards only repeat it: projects alone. Projects lay out in as
+ * many columns as there are cards (up to 3), never a wide grid with gaps.
+ */
+const projectsCoverOrgs = u.projects.length > 0 && u.experiences.every((e) => u.projects.some((p) => p.experienceId === e.id));
+const projectCols = Math.min(u.projects.length, 3);
+// The category link only when it adds something: 3+ entries and not all of them already shown below.
+const categoryTotal = usedOfKind(u.tech.kind).length;
+const certs = certificatesFor(id);
+const title = `${name} | ${ui.tech.title} | Maximiliano Kerps`;
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  ...(studied ? [] : [{ id: 'used', label: ui.rail.where }]),
+  ...(certs.length ? [{ id: 'certificates', label: ui.tech.certificates }] : []),
+  { id: 'related', label: kind.label[lang] },
+];
+// Meta description: the summary and where it was used; a short one also names the portfolio's owner.
+const baseDescription = studied ? `${name}: ${u.tech.summary[lang]} (${ui.tech.studiedTag}).` : `${name}: ${u.tech.summary[lang]} (${orgNames}).`;
+const description =
+  baseDescription.length < 70
+    ? `${baseDescription} ${lang === 'es' ? 'Portafolio de Maximiliano Kerps, Tech Lead.' : 'Portfolio of Maximiliano Kerps, Tech Lead.'}`
+    : baseDescription;
+---
+
+<Layout
+  lang={lang}
+  title={title.length <= 80 ? title : `${name} | Maximiliano Kerps`}
+  description={description}
+  alternates={alternatesFor(paths.tech, id)}
+  section="tech"
+  expect="tech-logo"
+>
+  <SectionRail label={ui.rail.label} items={railItems} />
+
+  <PageHero
+    lang={lang}
+    title={name}
+    lede={u.tech.summary[lang]}
+    crumbs={[
+      { label: ui.tech.title, href: paths.section(lang, 'tech') },
+      { label: kind.label[lang], href: paths.techCategory(lang, kind.id) },
+      { label: name },
+    ]}
+    size={name.length > 22 ? 'lg' : 'xl'}
+  >
+    <p class="title-row" slot="pre">
+      <span class="logo" id="tech-logo" data-vt-icon={paths.tech(lang, id)}><TechIcon id={id} size={40} /></span>
+      <span class="kind mono muted">{kind.label[lang]}</span>
+    </p>
+    {
+      studied ? (
+        <p class="studied">
+          <span class="studied-pill mono">{ui.tech.studiedTag}</span>
+          {u.tech.learned && <span class="muted">{u.tech.learned[lang]}</span>}
+        </p>
+      ) : stats.length === 3 ? (
+        <Stats items={stats} class="facts" />
+      ) : (
+        <p class="mono muted">{orgNames}</p>
+      )
+    }
+  </PageHero>
+
+  {!studied && (
+  <section id="used" class="section section-alt" aria-labelledby="used-title">
+  <div class="container stack" style="--gap: 2.5rem">
+    <h2 id="used-title" class="h2 reveal">{ui.tech.usedIn}</h2>
+    {!projectsCoverOrgs && (
+    <section class="block" aria-labelledby="companies">
+      <h3 id="companies" class="h3">{orgNoun(u.experiences, lang)}</h3>
+      <ul class="companies" style={`--cols: ${Math.min(u.experiences.length, 3)}`}>
+        {
+          u.experiences.map((e) => (
+            <li>
+              <a class="card card-link company" href={paths.experience(lang, e.id)}>
+                <span class="c-name">
+                  <Icon name={e.type === 'institution' ? 'award' : 'building'} size={16} />
+                  {shortOf(e, lang)}
+                  {e.type === 'institution' && <span class="mono muted small">· {ORG_LABEL[e.type][lang]}</span>}
+                </span>
+                <span class="muted">{e.role[lang]}</span>
+                <span class="mono muted small">{periodLabel(e.start, e.end, lang)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    )}
+
+    {/* No public project: a short note under the organizations, not an empty "Projects" block. */}
+    {u.projects.length === 0 && <p class="muted note">{u.experiences.length === 1 ? ui.tech.noProjectsOne : ui.tech.noProjects}</p>}
+
+    {u.projects.length > 0 && (
+    <section class="block" aria-labelledby="projects">
+      <h3 id="projects" class:list={[projectsCoverOrgs ? 'visually-hidden' : 'h3']}>{u.projects.length === 1 ? ui.tech.project : ui.tech.projects}</h3>
+      {
+        u.projects.length === 1 ? (
+          <ProjectCard project={u.projects[0]!} lang={lang} wide />
+        ) : u.projects.length > 1 ? (
+          <ul class="card-grid project-grid" style={`--min: 16.5rem; --gap: 1rem; --cols: ${projectCols}`}>
+            {u.projects.map((p) => (
+              <li class="reveal">
+                <ProjectCard project={p} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        ) : null
+      }
+    </section>
+    )}
+  </div>
+  </section>
+  )}
+
+  {
+    certs.length > 0 && (
+      <section id="certificates" class="section" aria-labelledby="certificates-title">
+        <div class="container stack" style="--gap: 1.5rem">
+          <div class="stack" style="--gap: 0.75rem">
+            <h2 id="certificates-title" class="h2 reveal">{ui.tech.certificates}</h2>
+            <p class="lede">{ui.tech.certificatesIntro}</p>
+          </div>
+          <ol class="cert-list">
+            {certs.map((c) => (
+              <li class="cert">
+                <span class="c-name">{c.name}</span>
+                <span class="c-meta mono muted">{c.issuer} · {monthLabel(c.date, lang)}</span>
+                {c.url ? (
+                  <ExtLink class="c-link" href={c.url} lang={lang}>
+                    <span>{ui.education.credential}</span>
+                    <span class="visually-hidden">: {c.name}</span>
+                  </ExtLink>
+                ) : (
+                  <span class="c-link" />
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+        <section id="related" class:list={['section', 'section-tight', { 'section-alt': certs.length > 0 }]} aria-labelledby="related-title">
+          <div class="container block">
+          <h2 id="related-title" class="h2">{kind.label[lang]}</h2>
+          {siblings.length > 0 && <ul class="chips">
+            {siblings.map((s) => (
+              <li>
+                <TechChip id={s.tech.id} lang={lang} size="md" />
+              </li>
+            ))}
+          </ul>}
+          <div class="ctas">
+            {categoryLinkAddsValue(categoryTotal, siblings.length + 1) && (
+              <a class="btn btn-secondary" href={paths.techCategory(lang, kind.id)}>
+                <span>{kind.cta[lang]}</span>
+                <Icon name="arrowRight" class="arrow" />
+              </a>
+            )}
+            <a class="btn" href={paths.section(lang, 'tech')}>
+              <span>{ui.tech.all}</span>
+              <Icon name="arrowRight" class="arrow" />
+            </a>
+          </div>
+          </div>
+        </section>
+</Layout>
+
+<style>
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    flex: none;
+  }
+
+  .kind {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+  }
+
+  :global(.page-hero) :global(.facts) {
+    width: min(100%, 40rem);
+  }
+
+  /* A fixed-width column (see .stack in global.css): no intrinsic re-layout of the project cards. */
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .project-grid {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+
+  /* Studied entries: a "Studied" pill and how it was learned, in place of the usage facts. */
+  .studied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .studied-pill {
+    padding: 0.15rem 0.65rem;
+    border: 1px dashed var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .companies {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .companies li {
+    display: grid;
+  }
+
+  /* As many columns as organizations (up to 3): one organization is one wide card. */
+  @media (min-width: 48rem) {
+    .companies {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+
+  .note {
+    margin-top: -1.25rem;
+  }
+
+  .company {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.15rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .c-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 650;
+    font-size: var(--step-1);
+  }
+
+  .small {
+    font-size: 0.78rem;
+  }
+
+  /* Two columns on desktop: the list in half the height. */
+  .cert-list {
+    list-style: none;
+    display: grid;
+    column-gap: 2.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .cert-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cert {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    align-items: center;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .c-name {
+    font-weight: 600;
+  }
+
+  .c-meta {
+    grid-column: 1;
+    font-size: 0.78rem;
+  }
+
+  .cert :global(.c-link) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 36rem) {
+    .cert {
+      grid-template-columns: 1fr;
+    }
+
+    .cert :global(.c-link) {
+      grid-column: 1;
+      grid-row: auto;
+      min-height: 2rem;
+    }
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

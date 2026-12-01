@@ -1,0 +1,104 @@
+---
+/**
+ * "Datos" card: location, work modes, time zone and languages, with the CV
+ * download. Shared by the home Contact section and the Contact page; the
+ * default slot adds actions after the CV button (home: "Más formas de
+ * contacto").
+ */
+import Icon from './Icon.astro';
+import CvButtons from './CvButtons.astro';
+import { t } from '../i18n/ui';
+import { profile, languages } from '../data/profile';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  /** Heading level of the card title in its page outline. */
+  level?: 2 | 3;
+  /** Id of the card title (aria-labelledby); unique per page. */
+  id?: string;
+}
+
+const { lang, level = 3, id = 'contact-details' } = Astro.props;
+const ui = t(lang);
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<section class="card contact-card" aria-labelledby={id}>
+  <Heading id={id} class="mono label">{ui.contact.details}</Heading>
+  <dl class="details">
+    <div><dt><Icon name="pin" size={16} />{ui.contact.location}</dt><dd>{profile.location[lang]}</dd></div>
+    <div><dt><Icon name="building" size={16} />{ui.contact.modality}</dt><dd>{profile.modes[lang]}</dd></div>
+    <div><dt><Icon name="clock" size={16} />{ui.contact.timezone}</dt><dd>{profile.timezone} · {ui.contact.timezoneNote}</dd></div>
+    <div><dt><Icon name="globe" size={16} />{ui.contact.languages}</dt><dd>
+        <ul class="langs">
+          {languages.map((l) => <li>{l.name[lang]}: <span class="lvl">{l.level[lang]}</span></li>)}
+        </ul>
+      </dd></div>
+  </dl>
+  <div class="ctas">
+    <CvButtons lang={lang} />
+    <slot />
+  </div>
+</section>
+
+<style>
+  .contact-card {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .details {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .details > div {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .details dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .details dd {
+    font-weight: 600;
+  }
+
+  .langs {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.2rem 0 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+
+  .langs li::marker {
+    color: var(--muted);
+  }
+
+  .lvl {
+    font-weight: 500;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>

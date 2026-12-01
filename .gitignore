@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-*/
+.astro/
+.env
+.env.*
+*.log
+.DS_Store
+# Test and audit output
+test-results/
+playwright-report/
+.lighthouseci/
+# Raw audit output (Lighthouse JSON, HAR-like dumps, screenshots): large, regenerable
+docs/audit/raw/
+docs/audit/shots/
+
+# Internal audit reports (private assessments): kept local, not published
+docs/audit/

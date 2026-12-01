@@ -1,0 +1,33 @@
+---
+/**
+ * Key–value facts. Receives 3, 4 (career totals, 2 × 2) or 6 items (see
+ * fitStats in lib/derive) and renders nothing otherwise, so a grid never
+ * shows an empty cell.
+ */
+import type { Stat } from '../lib/derive';
+
+interface Props {
+  items: Stat[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const ok = items.length === 3 || items.length === 4 || items.length === 6;
+/** Short values only (counts like "13"): three cells fit side by side even on a phone. */
+const compact = items.every((s) => String(s.value).length <= 5);
+---
+
+{
+  ok && (
+    <div class:list={['stats-wrap', className]}>
+      <dl class="stats" data-n={items.length} data-compact={compact ? '' : undefined}>
+        {items.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.href ? <a href={s.href}>{s.value}</a> : s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}

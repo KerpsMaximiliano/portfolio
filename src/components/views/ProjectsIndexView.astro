@@ -1,0 +1,450 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import Stats from '../Stats.astro';
+import ProjectCard from '../ProjectCard.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../i18n/ui';
+import { sectionAlternates } from '../../i18n/paths';
+import { projects } from '../../data/projects';
+import { experience, shortOf } from '../../data/experience';
+import { industries } from '../../data/industries';
+import { getTech } from '../../data/tech';
+import { techName, listedIds } from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const f = ui.projects.filters;
+
+// Only options that actually filter something, most used first.
+const techCounts = new Map<string, number>();
+// Listed tiers only (A and B). Counts are recomputed per active filters in scripts/filters.ts.
+projects.forEach((p) => listedIds(p.tech).forEach((id) => techCounts.set(id, (techCounts.get(id) ?? 0) + 1)));
+const techOptions = [...techCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || techName(getTech(a[0]), lang).localeCompare(techName(getTech(b[0]), lang)))
+  .map(([id, n]) => ({ id, name: techName(getTech(id), lang), n }));
+const companyOptions = experience
+  .filter((e) => projects.some((p) => p.experienceId === e.id))
+  .map((e) => ({ id: e.id, name: shortOf(e, lang), n: projects.filter((p) => p.experienceId === e.id).length }));
+const industryOptions = [...new Set(projects.map((p) => p.industry))].map((id) => ({
+  id,
+  name: industries[id][lang],
+  n: projects.filter((p) => p.industry === id).length,
+}));
+const heroStats = [
+  { label: ui.projects.title, value: String(projects.length) },
+  { label: ui.experience.clients, value: String(new Set(projects.map((p) => p.client)).size) },
+  { label: ui.experience.industries, value: String(industryOptions.length) },
+];
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  { id: 'list', label: ui.rail.list },
+];
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.projects.title} | Maximiliano Kerps`}
+  description={ui.projects.intro}
+  alternates={sectionAlternates('projects')}
+  section="projects"
+>
+  <SectionRail label={ui.rail.label} items={railItems} />
+
+  <PageHero lang={lang} title={ui.projects.title} lede={ui.projects.intro} crumbs={[{ label: ui.projects.title }]} compact>
+    <Stats items={heroStats} class="hero-stats" />
+  </PageHero>
+
+  <section id="list" class="section" aria-label={ui.project.back}>
+  <div class="container">
+    <div class="filters card" data-filters hidden>
+      <h2 class="visually-hidden">{f.title}</h2>
+      <div class="field">
+        <label for="f-tech" class="mono">{f.tech}</label>
+        <select
+          id="f-tech"
+          data-key="tech"
+          data-cb-search-label={f.search(f.tech)}
+          data-cb-search-placeholder={f.searchPlaceholder}
+          data-cb-no-results={f.noMatches}
+          data-cb-results={f.options}
+          data-cb-results-one={f.optionsOne}
+        >
+          <option value="">{f.any}</option>
+          {techOptions.map((o) => <option value={o.id} data-name={o.name}>{`${o.name} (${o.n})`}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-company" class="mono">{f.company}</label>
+        <select
+          id="f-company"
+          data-key="company"
+          data-cb-search-label={f.search(f.company)}
+          data-cb-search-placeholder={f.searchPlaceholder}
+          data-cb-no-results={f.noMatches}
+          data-cb-results={f.options}
+          data-cb-results-one={f.optionsOne}
+        >
+          <option value="">{f.any}</option>
+          {companyOptions.map((o) => <option value={o.id} data-name={o.name}>{`${o.name} (${o.n})`}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-industry" class="mono">{f.industry}</label>
+        <select
+          id="f-industry"
+          data-key="industry"
+          data-cb-search-label={f.search(f.industry)}
+          data-cb-search-placeholder={f.searchPlaceholder}
+          data-cb-no-results={f.noMatches}
+          data-cb-results={f.options}
+          data-cb-results-one={f.optionsOne}
+        >
+          <option value="">{f.anyIndustry}</option>
+          {industryOptions.map((o) => <option value={o.id} data-name={o.name}>{`${o.name} (${o.n})`}</option>)}
+        </select>
+      </div>
+      <div class="summary">
+        <p class="count" role="status" aria-live="polite" data-count data-one={f.results(1)} data-many={f.results(2)}>
+          {f.results(projects.length)}
+        </p>
+        <button type="button" class="btn" data-reset disabled>
+          <Icon name="close" size={16} />
+          <span>{f.reset}</span>
+        </button>
+      </div>
+    </div>
+
+    <ul class="card-grid results" data-results>
+      {
+        projects.map((p, i) => (
+          <li data-item>
+            <ProjectCard project={p} lang={lang} level={2} priority={i < 2} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="empty muted" data-empty hidden>{f.none}</p>
+  </div>
+  </section>
+</Layout>
+
+<script>
+  import { enhanceSelect } from '../../scripts/combobox';
+  import '../../scripts/filters';
+
+  document.querySelectorAll<HTMLSelectElement>('[data-filters] select[data-key]').forEach(enhanceSelect);
+</script>
+
+<style>
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem 1.25rem;
+    align-items: end;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .filters[hidden] {
+    display: none;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* Long option labels must not widen the select past its column. */
+  select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+    min-height: 2.75rem;
+    padding: 0.5rem 2.25rem 0.5rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.7rem center / 1rem;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  select:hover {
+    border-color: var(--ink);
+  }
+
+  /* ---------- Custom combobox (scripts/combobox.ts), built over the select ---------- */
+  .field {
+    position: relative;
+  }
+
+  .filters :global(.cb) {
+    position: relative;
+  }
+
+  .filters :global(.cb-trigger) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem 0.5rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.95rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--t-hover) var(--ease-out);
+  }
+
+  .filters :global(.cb-trigger:hover) {
+    border-color: var(--ink);
+  }
+
+  .filters :global(.cb-trigger.has-value) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .filters :global(.cb-value) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filters :global(.cb-chevron) {
+    flex: none;
+    color: var(--muted);
+    transition: rotate var(--t-hover) var(--ease-out);
+  }
+
+  .filters :global(.cb-trigger[aria-expanded='true'] .cb-chevron) {
+    rotate: 180deg;
+  }
+
+  /*
+   * As wide as its longest option (never wrapping a row), at least as wide as
+   * the trigger. Opaque surface; the focus ring sits ON its border (no offset
+   * gap through which the cards behind would show).
+   */
+  .filters :global(.cb-popup) {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    z-index: 30;
+    display: grid;
+    gap: 0.4rem;
+    width: max-content;
+    min-width: 100%;
+    max-width: min(26rem, calc(100vw - 2 * var(--gutter)));
+    padding: 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .filters :global(.cb-popup[hidden]) {
+    display: none;
+  }
+
+  .filters :global(.cb-search) {
+    display: block;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+  }
+
+  /* The popup's ring already shows where focus is. */
+  .filters :global(.cb-search:focus-visible) {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .filters :global(.cb-search::placeholder) {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  /*
+   * Option states, consistent with the site's chips and buttons:
+   * - active (keyboard position or pointer): a tinted row, no outline;
+   * - selected: accent check icon and accent text, whatever the active row;
+   * - focus: a single ring around the open popup while focus is inside it
+   *   (focus stays on the combobox or the search field, aria-activedescendant
+   *   points at the active option), never a ring per option.
+   */
+  .filters :global(.cb-popup:focus-within),
+  .filters :global(.cb-trigger[aria-expanded='true']:focus-visible + .cb-popup) {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+  }
+
+  .filters :global(.cb-trigger[aria-expanded='true']:focus-visible) {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Block, not grid: rows in a height-capped scroller must never shrink below their text. */
+  .filters :global(.cb-list) {
+    list-style: none;
+    max-height: min(20rem, 50vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* With a search field: a divider, so the first option never reads as part of the field. */
+  .filters :global(.cb-search + .cb-list) {
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .filters :global(.cb-option) {
+    display: grid;
+    grid-template-columns: 1rem 1fr auto;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.45rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .filters :global(.cb-label) {
+    white-space: nowrap;
+  }
+
+  .filters :global(.cb-option[aria-disabled='true']) {
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+
+  .filters :global(.cb-option[hidden]) {
+    display: none;
+  }
+
+  .filters :global(.cb-option.is-active) {
+    background: var(--bg-alt);
+  }
+
+  .filters :global(.cb-check) {
+    visibility: hidden;
+    color: var(--accent);
+  }
+
+  .filters :global(.cb-option[aria-selected='true']) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .filters :global(.cb-option[aria-selected='true'] .cb-check) {
+    visibility: visible;
+  }
+
+  .filters :global(.cb-option[aria-selected='true'] .cb-count) {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .filters :global(.cb-count) {
+    min-width: 1.75rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .filters :global(.cb-empty) {
+    padding: 0.5rem 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filters :global(.cb-chevron) {
+      transition: none;
+    }
+  }
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    grid-column: 1 / -1;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .count {
+    font-weight: 600;
+  }
+
+  :global(.page-hero) :global(.hero-stats) {
+    width: min(100%, 40rem);
+  }
+
+  :global(.page-hero) :global(.hero-stats dd) {
+    font-size: var(--step-3);
+    color: var(--accent);
+  }
+
+  .filters {
+    align-self: start;
+  }
+
+  .results li[hidden] {
+    display: none;
+  }
+
+  .empty {
+    padding-block: 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    /* The technology list has the longest names: its trigger gets more room. */
+    .filters {
+      grid-template-columns: minmax(16rem, 1.35fr) minmax(12rem, 1fr) minmax(13rem, 1fr) auto;
+    }
+
+    .summary {
+      grid-column: auto;
+      border-top: 0;
+      padding-top: 0;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

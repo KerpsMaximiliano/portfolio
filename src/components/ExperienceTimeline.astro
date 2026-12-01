@@ -1,0 +1,267 @@
+---
+import Icon from './Icon.astro';
+import Stats from './Stats.astro';
+import { t } from '../i18n/ui';
+import { paths } from '../i18n/paths';
+import { experience } from '../data/experience';
+import { months, durationLabel, highlightFor, periodLabel, companyStats, MODE_LABEL } from '../lib/derive';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  /** Compact mode for the home page: fewer details, optional limit. */
+  compact?: boolean;
+  limit?: number;
+}
+
+const { lang, compact = false, limit } = Astro.props;
+const ui = t(lang);
+const items = experience.slice(0, limit ?? experience.length);
+---
+
+<ol class:list={['timeline', { compact }]}>
+  {
+    items.map((e) => {
+      const hl = highlightFor(e, lang);
+      // Duration and mode are already in the card header.
+      const stats = compact
+        ? []
+        : companyStats(e, lang, ui.experience, (slug) => paths.project(lang, slug), { withHeader: false }).slice(0, 3);
+      return (
+        <li class="item reveal" id={compact ? undefined : `pos-${e.id}`} data-tl-item={compact ? undefined : e.id}>
+          <div class="rail" aria-hidden="true">
+            <span class:list={['dot', { live: e.end === null }]} />
+          </div>
+          <article class="card card-link entry">
+            <header class="top">
+              <p class="when mono">
+                <span>{periodLabel(e.start, e.end, lang)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{durationLabel(months(e.start, e.end), lang)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{MODE_LABEL[e.mode][lang]}</span>
+                {e.end === null && <span class="live-tag">{ui.experience.current}</span>}
+              </p>
+              <h3 class="role">
+                <a class="stretched" href={paths.experience(lang, e.id)}>
+                  {e.role[lang]}
+                </a>
+              </h3>
+              <p class="company">
+                <Icon name="building" size={16} />
+                <span>{e.company[lang]}</span>
+              </p>
+              {e.note && !compact && <p class="note muted">{e.note[lang]}</p>}
+            </header>
+
+            {hl && (
+              <p class="highlight">
+                <span class="value">{hl.value}</span>
+                <span class="hl-label">{hl.label}</span>
+              </p>
+            )}
+
+            {stats.length === 3 && <Stats items={stats} />}
+
+            <span class="cta" aria-hidden="true">
+              {ui.experience.view} <Icon name="arrowRight" size={16} />
+            </span>
+          </article>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .rail {
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: -1.25rem;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .item:last-child .rail::before {
+    bottom: auto;
+    height: 2rem;
+  }
+
+  .dot {
+    position: relative;
+    margin-top: 1.6rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    transition:
+      scale var(--t-hover) var(--ease-out),
+      background-color var(--t-hover) var(--ease-out);
+  }
+
+  /* Position in view (scripts/timeline.ts): filled dot, accent card edge. */
+  .item.is-active .dot {
+    background: var(--accent);
+    scale: 1.35;
+  }
+
+  .item.is-active .entry {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+    box-shadow: var(--shadow-lg);
+  }
+
+  .dot.live {
+    background: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+
+  .entry {
+    display: grid;
+    gap: 1.1rem;
+    padding: clamp(1.1rem, 3vw, 1.6rem);
+    transition:
+      transform var(--t-hover) var(--ease-out),
+      border-color var(--t-hover) var(--ease-out),
+      box-shadow var(--t-hover) var(--ease-out);
+  }
+
+  .top {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+  }
+
+  .live-tag {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .role {
+    font-size: var(--step-2);
+  }
+
+  .role a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .company {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 550;
+  }
+
+  .note {
+    font-size: 0.92rem;
+  }
+
+  .highlight {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: calc(var(--radius) - 0.25rem);
+    background: var(--accent-soft);
+  }
+
+  .value {
+    font-size: var(--step-3);
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .hl-label {
+    font-weight: 550;
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .cta :global(svg) {
+    transition: transform var(--t-hover) var(--ease-out);
+  }
+
+  .entry:hover .cta :global(svg) {
+    transform: translateX(4px);
+  }
+
+  .compact .entry {
+    gap: 0.8rem;
+  }
+
+  /*
+   * Home teaser: every card the same height whatever its title's length
+   * ("Líder Técnico, Arquitecto de Software y Scrum Master" wraps where the
+   * others do not). Rows share the tallest card's height; the highlight and
+   * the call to action sit at the bottom of each card.
+   */
+  .compact {
+    grid-auto-rows: 1fr;
+  }
+
+  .compact .entry {
+    grid-template-rows: auto 1fr auto;
+    align-content: start;
+  }
+
+  .compact .highlight {
+    align-self: end;
+  }
+
+  .compact .role {
+    font-size: var(--step-1);
+    text-wrap: balance;
+  }
+
+  .compact .value {
+    font-size: var(--step-2);
+  }
+
+  @media (min-width: 56rem) {
+    .item {
+      grid-template-columns: 2rem 1fr;
+    }
+  }
+</style>

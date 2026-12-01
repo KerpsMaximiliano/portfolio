@@ -1,0 +1,12 @@
+---
+import TechCategoryView from '../../../../components/views/TechCategoryView.astro';
+import { usedCategories } from '../../../../lib/derive';
+
+export function getStaticPaths() {
+  return usedCategories().map((c) => ({ params: { category: c.slug.en }, props: { kind: c.id } }));
+}
+
+const { kind } = Astro.props;
+---
+
+<TechCategoryView lang="en" kind={kind} />

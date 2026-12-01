@@ -1,0 +1,197 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import ExperienceTimeline from '../ExperienceTimeline.astro';
+import ImpactChart from '../ImpactChart.astro';
+import SectionHead from '../SectionHead.astro';
+import Stats from '../Stats.astro';
+import { t } from '../../i18n/ui';
+import { paths, sectionAlternates } from '../../i18n/paths';
+import { experience, shortOf } from '../../data/experience';
+import { careerTotals, periodLabel } from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const totals = careerTotals();
+const tx = ui.experience.totals;
+const stats = [
+  { label: tx.leadSince, value: totals.leadSince },
+  { label: tx.companies, value: String(totals.companies) },
+  { label: tx.projects, value: String(totals.projects) },
+  { label: tx.leadRoles, value: String(totals.leadRoles) },
+];
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  { id: 'impact', label: ui.rail.impact },
+  { id: 'positions', label: ui.rail.career },
+];
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.experience.title} | Maximiliano Kerps`}
+  description={ui.experience.intro}
+  alternates={sectionAlternates('experience')}
+  section="experience"
+>
+  <SectionRail label={ui.rail.label} items={railItems} />
+
+  <PageHero lang={lang} title={ui.experience.title} lede={ui.experience.intro} crumbs={[{ label: ui.experience.title }]}>
+    <Stats items={stats} class="totals" slot="aside" />
+  </PageHero>
+
+  <section id="impact" class="section section-alt" aria-labelledby="impact-title">
+    <div class="container">
+      <SectionHead
+        id="impact-title"
+        eyebrow={ui.impact.eyebrow}
+        title={ui.impact.title}
+        intro={ui.impact.intro}
+        more={{ href: paths.project(lang, 'muvin'), label: ui.impact.cta }}
+      />
+      <ImpactChart lang={lang} />
+    </div>
+  </section>
+
+  <!-- Positions: sticky index on the left follows the card in view (scripts/timeline.ts). -->
+  <section id="positions" class="section" aria-labelledby="timeline">
+    <div class="container tl-layout">
+      <div class="tl-side">
+        <SectionHead id="timeline" title={ui.experience.companies} />
+        <nav class="tl-index" aria-label={ui.experience.positions} data-tl-index>
+          <ol>
+            {
+              experience.map((e) => (
+                <li>
+                  <a href={`#pos-${e.id}`} data-tl-link={e.id}>
+                    <span class="i-name">{shortOf(e, lang)}</span>
+                    <span class="i-date mono">{periodLabel(e.start, e.end, lang)}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </div>
+      <ExperienceTimeline lang={lang} />
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import '../../scripts/timeline';
+</script>
+
+<style>
+  :global(.page-hero) :global(.totals) {
+    width: min(100%, 52rem);
+    margin-top: 0.5rem;
+  }
+
+  :global(.page-hero) :global(.totals dd) {
+    font-size: var(--step-3);
+    color: var(--accent);
+  }
+
+  .tl-layout {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .tl-side :global(.section-head) {
+    margin-bottom: 1.5rem;
+  }
+
+  .tl-index {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .tl-layout {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .tl-side {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+
+    .tl-index {
+      display: block;
+      position: relative;
+      --progress: 0;
+    }
+
+    /* Progress line: fills down to the position in view. */
+    .tl-index::before,
+    .tl-index::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 2px;
+      border-radius: 2px;
+    }
+
+    .tl-index::before {
+      bottom: 0;
+      background: var(--line);
+    }
+
+    .tl-index::after {
+      height: 100%;
+      background: var(--accent);
+      transform-origin: top;
+      transform: scaleY(var(--progress));
+      transition: transform 400ms var(--ease-out);
+    }
+
+    .tl-index ol {
+      list-style: none;
+      display: grid;
+    }
+
+    .tl-index a {
+      display: grid;
+      gap: 0.1rem;
+      min-height: 2.75rem;
+      padding: 0.45rem 0 0.45rem 1.25rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition:
+        color var(--t-hover) var(--ease-out),
+        translate var(--t-hover) var(--ease-out);
+    }
+
+    .tl-index a:hover {
+      color: var(--ink);
+    }
+
+    .tl-index a[aria-current] {
+      color: var(--ink);
+      translate: 0.35rem 0;
+    }
+
+    .i-name {
+      font-weight: 650;
+      font-size: var(--step-1);
+      letter-spacing: -0.015em;
+    }
+
+    .tl-index a[aria-current] .i-name {
+      color: var(--accent);
+    }
+
+    .i-date {
+      font-size: 0.75rem;
+    }
+  }
+</style>

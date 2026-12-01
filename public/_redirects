@@ -1,0 +1,15 @@
+# Cloudflare Pages redirects.
+# SaiLO is now AISA: keep old company links working.
+/experiencia/sailo/        /experiencia/aisa/        301
+/en/experience/sailo/      /en/experience/aisa/      301
+# No CV PDF is published for now: CV links go to the contact page (temporary,
+# 302). When public/cv/maximiliano-kerps-cv.pdf is back, point the two old
+# names at it with 301 and drop the line for the current name.
+/cv/maximiliano-kerps-tech-lead.pdf    /contacto/    302
+/cv/maximiliano-kerps-full-stack.pdf   /contacto/    302
+/cv/maximiliano-kerps-cv.pdf           /contacto/    302
+# Routes of the previous portfolio (same host until the move to maximilianokerps.com).
+/experiencias/          /experiencia/    301
+/experiencias           /experiencia/    301
+/servicios/*            /                301
+/servicios              /                301

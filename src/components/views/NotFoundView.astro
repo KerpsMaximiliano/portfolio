@@ -1,0 +1,137 @@
+---
+/**
+ * 404: a broken link drawn as an architecture diagram (two nodes, the
+ * connection cut), plus real ways out: home and every section.
+ * Cloudflare Pages serves the nearest 404.html, so /en/* gets the English one.
+ */
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../i18n/ui';
+import { paths, type Section } from '../../i18n/paths';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const nf = ui.notFound;
+const sections: Section[] = ['experience', 'projects', 'tech', 'ai', 'education', 'contact'];
+---
+
+<Layout
+  lang={lang}
+  title={`${nf.title} | Maximiliano Kerps`}
+  description={nf.text}
+  alternates={{ es: paths.home('es'), en: paths.home('en') }}
+  noindex
+>
+  <PageHero lang={lang} title={nf.title} lede={nf.text} fill>
+    <svg slot="aside" class="art" viewBox="0 0 520 160" aria-hidden="true" focusable="false">
+      <rect x="8" y="48" width="150" height="64" rx="12" class="node" />
+      <text x="83" y="88" class="label">/</text>
+      <path d="M158 80 H232" class="wire" />
+      <path d="M232 80 l10 -14 M236 80 l10 14" class="spark" />
+      <path d="M288 80 l-10 -14 M284 80 l-10 14" class="spark" />
+      <path d="M288 80 H362" class="wire dashed" />
+      <rect x="362" y="48" width="150" height="64" rx="12" class="node missing" />
+      <text x="437" y="90" class="label code">404</text>
+    </svg>
+
+    <ul class="ways">
+      {
+        sections.map((s) => (
+          <li>
+            <a class="btn" href={paths.section(lang, s)}>
+              {ui.nav[s]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p>
+      <a class="btn btn-primary" href={paths.home(lang)}>
+        <Icon name="arrowLeft" />
+        <span>{nf.back}</span>
+      </a>
+    </p>
+  </PageHero>
+</Layout>
+
+<style>
+  .art {
+    display: block;
+    width: min(100%, 32rem);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  .node {
+    fill: var(--surface);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .node.missing {
+    stroke: var(--muted);
+    stroke-dasharray: 6 6;
+    fill: transparent;
+  }
+
+  .wire {
+    stroke: var(--accent);
+    stroke-width: 3;
+    fill: none;
+  }
+
+  .wire.dashed {
+    stroke: var(--muted);
+    stroke-dasharray: 6 6;
+  }
+
+  .spark {
+    stroke: var(--bad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+
+  .label.code {
+    fill: var(--muted);
+  }
+
+  .ways {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spark {
+      animation: flicker 2.4s steps(1) infinite;
+    }
+  }
+
+  @keyframes flicker {
+    40% {
+      opacity: 0.25;
+    }
+    45% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.4;
+    }
+  }
+</style>

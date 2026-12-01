@@ -1,0 +1,42 @@
+---
+/**
+ * Direct channels: the email address (assembled in the browser, with a copy
+ * button) and the LinkedIn / GitHub buttons. Shared by the home Contact
+ * section and the Contact page, so both read the same.
+ */
+import Icon from './Icon.astro';
+import EmailReveal from './EmailReveal.astro';
+import ExtLink from './ExtLink.astro';
+import { profile } from '../data/profile';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<div class="channels">
+  <EmailReveal lang={lang} size="lg" />
+  <ul class="social">
+    <li><ExtLink class="btn" href={profile.links.linkedin} lang={lang} me><Icon name="linkedin" /><span>LinkedIn</span></ExtLink></li>
+    <li><ExtLink class="btn" href={profile.links.github} lang={lang} me><Icon name="github" /><span>GitHub</span></ExtLink></li>
+  </ul>
+</div>
+
+<style>
+  .channels {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    list-style: none;
+  }
+</style>

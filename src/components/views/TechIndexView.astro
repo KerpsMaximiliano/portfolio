@@ -1,0 +1,213 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import TechCard from '../TechCard.astro';
+import Icon from '../Icon.astro';
+import { t } from '../../i18n/ui';
+import { paths, sectionAlternates } from '../../i18n/paths';
+import { usedCategories, entriesLabel, categoryLinkAddsValue, studiedTech, techUsage } from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const groups = usedCategories();
+const anchor = (slug: string) => `cat-${slug}`;
+// Studied entries: their own last section, same cards as the rest, each with its own page.
+const studied = studiedTech().map((tech) => techUsage(tech.id));
+// First entry: the full-height intro (PageHero, id "intro"), as on every railed page.
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  ...groups.map((g) => ({ id: anchor(g.slug[lang]), label: g.label[lang] })),
+  ...(studied.length ? [{ id: 'studied', label: ui.tech.studied }] : []),
+];
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.tech.title} | Maximiliano Kerps`}
+  description={ui.tech.intro}
+  alternates={sectionAlternates('tech')}
+  section="tech"
+>
+  <SectionRail label={ui.tech.rail} items={railItems} labels="all" />
+
+  <PageHero lang={lang} title={ui.tech.title} lede={ui.tech.intro} crumbs={[{ label: ui.tech.title }]}>
+    <!-- Narrow screens have no rail: the same index, as a compact list. -->
+    <nav class="jump" aria-label={ui.tech.jump}>
+      <ul>
+        {
+          groups.map((g) => (
+            <li>
+              <a href={`#${anchor(g.slug[lang])}`}>
+                <span>{g.label[lang]}</span>
+                {g.items.length > 1 && <span class="mono muted">{g.items.length}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </PageHero>
+
+  {
+    groups.map((g) => (
+      <section id={anchor(g.slug[lang])} class="section section-tight category" aria-labelledby={`${anchor(g.slug[lang])}-title`}>
+        <div class="container cat-grid">
+          <div class="section-head cat-head reveal">
+            <div class="stack">
+              <p class="eyebrow">{entriesLabel(g.items, lang, ui.tech.count)}</p>
+              <h2 id={`${anchor(g.slug[lang])}-title`} class="cat-title">{g.label[lang]}</h2>
+              <p class="cat-intro muted">{g.intro[lang]}</p>
+            </div>
+            {/* Every entry is already listed here: the link only when the category page shows more. */}
+            {categoryLinkAddsValue(g.items.length, g.items.length) && (
+              <a class="btn btn-secondary" href={paths.techCategory(lang, g.id)}>
+                <span>{g.cta[lang]}</span>
+                <Icon name="arrowRight" class="arrow" />
+              </a>
+            )}
+          </div>
+          <ul class="tech-grid">
+            {g.items.map((u) => (
+              <li class="reveal">
+                <TechCard usage={u} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    studied.length > 0 && (
+      <section id="studied" class="section section-tight category" aria-labelledby="studied-title">
+        <div class="container cat-grid">
+          <div class="section-head cat-head reveal">
+            <div class="stack">
+              <h2 id="studied-title" class="cat-title">{ui.tech.studied}</h2>
+              <p class="cat-intro muted">{ui.tech.studiedIntro}</p>
+            </div>
+          </div>
+          <ul class="tech-grid">
+            {studied.map((u) => (
+              <li class="reveal">
+                <TechCard usage={u} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<style>
+  /* The hero column shrinks its children to their content: the index takes the full width. */
+  .jump {
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .jump ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.4rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .jump a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.75rem;
+    line-height: 1.25;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+  }
+
+  .jump a:hover {
+    border-color: var(--accent);
+  }
+
+  /* The rail takes over on desktop. */
+  @media (min-width: 64rem) {
+    .jump {
+      display: none;
+    }
+  }
+
+  /*
+   * One category per block, quiet dividers between them (no alternating
+   * backgrounds). Desktop: the heading in a narrow left column, the cards
+   * beside it, so a category with two entries is one short row, not an island.
+   */
+  .cat-grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .category .cat-head {
+    margin-bottom: 0;
+    align-items: start;
+  }
+
+  .cat-head .stack {
+    --gap: 0.5rem;
+  }
+
+  .cat-title {
+    font-size: var(--step-2);
+  }
+
+  .cat-intro {
+    font-size: 0.95rem;
+    max-width: 40rem;
+  }
+
+  @media (min-width: 64rem) {
+    .cat-grid {
+      grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    /* Anchored at the top of its block (not sticky): the heading stays with the start of its cards. */
+    .cat-head {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+
+  .tech-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.85rem;
+  }
+
+  .tech-grid li {
+    display: grid;
+    /* The card can never be wider than its cell, whatever its longest word. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Keep the grid clear of the rail list on wide screens. */
+  @media (min-width: 64rem) {
+    .category .container {
+      padding-right: calc(var(--gutter) + 2.5rem);
+    }
+  }
+</style>

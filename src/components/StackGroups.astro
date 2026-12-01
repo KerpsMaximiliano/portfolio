@@ -1,0 +1,145 @@
+---
+/**
+ * A role's technologies by category (tiers A and B), as balanced columns.
+ * `wide`: the full-width band for very large stacks (see CompanyView), up to
+ * four columns (never more than there are groups) with rules between them and
+ * management closing the list. The default slot (wide only) adds content at
+ * the end of the panel, such as a project's other tools.
+ */
+import TechChip from './TechChip.astro';
+import type { Lang } from '../i18n/types';
+import type { groupByKind } from '../lib/derive';
+
+interface Props {
+  groups: ReturnType<typeof groupByKind>;
+  lang: Lang;
+  wide?: boolean;
+  /** Version labels per tech id (a project's "Angular 22"). */
+  versions?: Record<string, string> | undefined;
+}
+
+const { groups, lang, wide = false, versions } = Astro.props;
+const WIDE_MAX_COLUMNS = 4;
+const columns = Math.min(WIDE_MAX_COLUMNS, groups.filter((g) => g.kind !== 'management').length || 1);
+// In the wide band, management (a full-width row) closes the list instead of splitting the columns.
+const list = wide ? [...groups.filter((g) => g.kind !== 'management'), ...groups.filter((g) => g.kind === 'management')] : groups;
+---
+
+{
+  wide ? (
+    <div class="stack-wide">
+      <div class="groups groups-wide" style={`--cols: ${columns}`}>
+        {list.map((g) => (
+          <div class:list={['group', { mgmt: g.kind === 'management' }]} role="group" aria-labelledby={`g-${g.kind}`}>
+            <h3 id={`g-${g.kind}`} class="g-title mono">{g.label[lang]}</h3>
+            <ul class="chips">
+              {g.ids.map((id) => (
+                <li>
+                  <TechChip id={id} lang={lang} versions={versions} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <slot />
+    </div>
+  ) : (
+    <div class="groups">
+      {list.map((g) => (
+        <div class:list={['group', { mgmt: g.kind === 'management' }]} role="group" aria-labelledby={`g-${g.kind}`}>
+          <h3 id={`g-${g.kind}`} class="g-title mono">{g.label[lang]}</h3>
+          <ul class="chips">
+            {g.ids.map((id) => (
+              <li>
+                <TechChip id={id} lang={lang} versions={versions} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+<style>
+  /*
+   * Masonry-like: categories flow down balanced columns (CSS multi-column), so
+   * a long group sits next to two short ones instead of leaving a gap below
+   * the short one. A group never splits across columns.
+   */
+  .groups {
+    columns: 2 13rem;
+    column-gap: 1.5rem;
+  }
+
+  .group {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+
+  .group:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Full-width stack (large stacks only): up to four balanced columns inside one panel, with rules between them. */
+  .stack-wide {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .groups-wide {
+    columns: var(--cols, 4) 14rem;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--line);
+  }
+
+  .groups-wide .group {
+    margin-bottom: 1.1rem;
+  }
+
+  .groups-wide .group:last-child {
+    margin-bottom: 0;
+  }
+
+  .groups-wide .mgmt {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .g-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .group .chips {
+    gap: 0.35rem;
+  }
+
+  /* Narrow panel: a long chip label wraps inside its chip instead of spilling out of the column. */
+  .group .chips > li {
+    max-width: 100%;
+  }
+
+  .group :global(.chip) {
+    height: auto;
+    min-height: 1.75rem;
+    padding-block: 0.3rem;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  /* Management spans the row: it is how the role was run, not a tool. */
+  .group.mgmt {
+    column-span: all;
+  }
+</style>

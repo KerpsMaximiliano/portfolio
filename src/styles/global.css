@@ -1,0 +1,1174 @@
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: light;
+  --bg: #f2f4f8;
+  --bg-alt: #e8ecf3;
+  --surface: #fbfcfe;
+  --ink: #141821;
+  --muted: #4d5667;
+  --line: #d3d9e4;
+  --accent: #1f4fd1;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1e8fa;
+  --focus: #1f4fd1;
+  /* Semantic status colors, also used for before (bad) → after (good) comparisons. */
+  --good: #0b6b40;
+  --good-bar: #1a8a55;
+  --good-soft: #def2e7;
+  --bad: #b3261e;
+  --bad-bar: #c8463b;
+  --bad-soft: #f9e4e1;
+  --shadow: 0 1px 2px rgb(15 18 26 / 0.06), 0 8px 24px -12px rgb(15 18 26 / 0.18);
+  --shadow-lg: 0 2px 4px rgb(15 18 26 / 0.06), 0 24px 48px -20px rgb(15 18 26 / 0.28);
+
+  /*
+   * Fallback stacks name static system fonts only. Windows 11 maps system-ui
+   * and 'Cascadia Mono' to variable fonts, which made the first layout of a
+   * page about 20% slower (measured on the home page, 4x CPU).
+   */
+  --font-sans: 'Inter Tight', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --step-3: clamp(2.2rem, 1.6rem + 2.8vw, 4rem);
+  --step-4: clamp(2.8rem, 1.8rem + 5vw, 6.5rem);
+
+  --gutter: 1rem;
+  --max: 76rem;
+  --radius: 0.9rem;
+  /*
+   * Sticky header height (border included): one row at every width (below
+   * 66rem the nav lives in a menu sheet). scripts/header.ts keeps it exact
+   * when text zoom changes the real height.
+   */
+  --header-h: 4.25rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-hover: 250ms;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --bg-alt: #0f1521;
+    --surface: #131a27;
+    --ink: #e8ebf1;
+    --muted: #a1a8b5;
+    --line: #273248;
+    --accent: #86a8ff;
+    --accent-ink: #0b0f17;
+    --accent-soft: #18233d;
+    --focus: #86a8ff;
+    --good: #5fd39b;
+    --good-bar: #3fbf7f;
+    --good-soft: #10291e;
+    --bad: #ff8a80;
+    --bad-bar: #f0665b;
+    --bad-soft: #321615;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+    --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --bg-alt: #0f1521;
+  --surface: #131a27;
+  --ink: #e8ebf1;
+  --muted: #a1a8b5;
+  --line: #273248;
+  --accent: #86a8ff;
+  --accent-ink: #0b0f17;
+  --accent-soft: #18233d;
+  --focus: #86a8ff;
+  --good: #5fd39b;
+  --good-bar: #3fbf7f;
+  --good-soft: #10291e;
+  --bad: #ff8a80;
+  --bad-bar: #f0665b;
+  --bad-soft: #321615;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+}
+
+/*
+ * Palettes (data-palette on <html>, see PALETTES in src/config.ts). Each one
+ * is a whole theme: background, surfaces, borders, text and accent, with the
+ * neutrals tinted toward its hue. "Cobalto" is the base above; the others
+ * override the full color group (the semantic good/bad tokens and shadows are
+ * shared). Each palette has a light block and a dark one, twice (OS dark
+ * without an explicit choice, and an explicit dark choice), with the same
+ * values: scripts/contrast.mjs checks every palette × theme and that both
+ * dark blocks match.
+ */
+:root[data-palette='pino'] {
+  --bg: #f0f5f3;
+  --bg-alt: #e4ede9;
+  --surface: #fafcfb;
+  --ink: #121a18;
+  --muted: #495954;
+  --line: #cfdcd7;
+  --accent: #0b6a6e;
+  --accent-ink: #ffffff;
+  --accent-soft: #d8edeb;
+  --focus: #0b6a6e;
+}
+
+:root[data-palette='indigo'] {
+  --bg: #f5f3fa;
+  --bg-alt: #ebe7f5;
+  --surface: #fcfbfe;
+  --ink: #18152a;
+  --muted: #55506e;
+  --line: #dbd5ea;
+  --accent: #5a3fc8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8e3fb;
+  --focus: #5a3fc8;
+}
+
+:root[data-palette='terracota'] {
+  --bg: #f7f2ea;
+  --bg-alt: #eee6d8;
+  --surface: #fdfaf5;
+  --ink: #1d1712;
+  --muted: #5b5146;
+  --line: #e0d3c0;
+  --accent: #a3470f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6e2d2;
+  --focus: #a3470f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-palette='pino']:not([data-theme='light']) {
+    --bg: #08110f;
+    --bg-alt: #0c1714;
+    --surface: #111f1b;
+    --ink: #e3ece8;
+    --muted: #9bb0a9;
+    --line: #223a33;
+    --accent: #5cc9c4;
+    --accent-ink: #08110f;
+    --accent-soft: #0f2a28;
+    --focus: #5cc9c4;
+  }
+
+  :root[data-palette='indigo']:not([data-theme='light']) {
+    --bg: #0e0c18;
+    --bg-alt: #131021;
+    --surface: #1a162c;
+    --ink: #ebe8f4;
+    --muted: #aaa4c2;
+    --line: #2f2949;
+    --accent: #b3a3ff;
+    --accent-ink: #0e0c18;
+    --accent-soft: #241e44;
+    --focus: #b3a3ff;
+  }
+
+  :root[data-palette='terracota']:not([data-theme='light']) {
+    --bg: #14100c;
+    --bg-alt: #1a1510;
+    --surface: #221b15;
+    --ink: #efe7dc;
+    --muted: #b4a797;
+    --line: #3b3025;
+    --accent: #f2a66d;
+    --accent-ink: #14100c;
+    --accent-soft: #35230f;
+    --focus: #f2a66d;
+  }
+}
+
+:root[data-palette='pino'][data-theme='dark'] {
+  --bg: #08110f;
+  --bg-alt: #0c1714;
+  --surface: #111f1b;
+  --ink: #e3ece8;
+  --muted: #9bb0a9;
+  --line: #223a33;
+  --accent: #5cc9c4;
+  --accent-ink: #08110f;
+  --accent-soft: #0f2a28;
+  --focus: #5cc9c4;
+}
+
+:root[data-palette='indigo'][data-theme='dark'] {
+  --bg: #0e0c18;
+  --bg-alt: #131021;
+  --surface: #1a162c;
+  --ink: #ebe8f4;
+  --muted: #aaa4c2;
+  --line: #2f2949;
+  --accent: #b3a3ff;
+  --accent-ink: #0e0c18;
+  --accent-soft: #241e44;
+  --focus: #b3a3ff;
+}
+
+:root[data-palette='terracota'][data-theme='dark'] {
+  --bg: #14100c;
+  --bg-alt: #1a1510;
+  --surface: #221b15;
+  --ink: #efe7dc;
+  --muted: #b4a797;
+  --line: #3b3025;
+  --accent: #f2a66d;
+  --accent-ink: #14100c;
+  --accent-soft: #35230f;
+  --focus: #f2a66d;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/*
+ * Scrolling is always the browser's own: no snapping, no scripted scrolling.
+ * Anchors (rail, scroll hint, back to top, skip link) are plain links that
+ * land under the sticky header thanks to scroll-padding-top; with motion
+ * allowed the browser glides there, otherwise it jumps.
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--header-h);
+  /* The lightbox locks scrolling; reserving the gutter avoids a layout jump. */
+  scrollbar-gutter: stable;
+}
+
+/*
+ * Smooth in-page jumps, only once the visitor has interacted (html.smooth,
+ * added by the head script on the first pointerdown/keydown): with it from the
+ * start, Chromium animates the restored scroll of a back/forward navigation,
+ * so the page visibly scrolls down under its view transition.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html.smooth {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Anchors that are not sections keep a little air under the header. */
+:where(main [id]:not(section)) {
+  scroll-margin-top: 1.5rem;
+}
+
+/* Scroll lock while a modal viewer is open. */
+html:has(dialog[open][data-lock]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  margin: 0;
+  text-wrap: balance;
+  /* A single long word ("Internacionalización") must break, never spill out of its card. */
+  overflow-wrap: break-word;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+dl,
+dd {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * Sections size to their content with one vertical rhythm. A subtle divider
+ * separates neighbors; the alternate background is kept for a few blocks
+ * that benefit from grouping. `.section-tight` is for a section that
+ * continues the previous one (less air between related content).
+ */
+.section {
+  --section-pad: clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: var(--section-pad);
+}
+
+.section-tight {
+  --section-pad: clamp(2.5rem, 4vw, 3.75rem);
+}
+
+/*
+ * Page sections after the opening one are only laid out and painted once
+ * they come near the viewport (content-visibility: auto): on a phone this
+ * roughly halves the work before the first screen is ready. `auto` in the
+ * intrinsic size keeps each section's real height once it has been seen, so
+ * the scrollbar and in-page jumps stay put. Sections holding a filter popup
+ * keep painting outside their box (no paint containment), so they are left
+ * out; printing renders everything.
+ */
+main > section.section:not(:has([data-filters])) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+/* Back/forward and reload (head script in Layout): the restored scroll needs real heights. */
+html.cv-off main > section.section {
+  content-visibility: visible;
+}
+
+/* !important: the screen rule above is more specific (its :not(:has())). */
+@media print {
+  main > section.section {
+    content-visibility: visible !important;
+  }
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.section-alt {
+  background: var(--bg-alt);
+}
+
+/*
+ * One column that is always the container's width (minmax(0, 1fr), not the
+ * implicit `auto`): an auto track sizes itself from its items' min/max-content,
+ * so every nested grid below it is laid out again for each measurement. With
+ * cards holding container queries (ProjectCard) that multiplied into a 1.4 s
+ * layout on tech pages, freezing their page transition. Same for .card-grid > li.
+ */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap, 1rem);
+  align-content: start;
+}
+
+/*
+ * Pages with a section rail (fixed on the right edge from 64rem): until the
+ * side margin is wide enough to hold it, content keeps clear of its ticks.
+ */
+@media (min-width: 64rem) and (max-width: 87.99rem) {
+  html:has([data-rail]) main .container {
+    padding-right: calc(var(--gutter) + 2.5rem);
+  }
+}
+
+/* ---------- Typography helpers ---------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 46rem;
+}
+
+.h2 {
+  font-size: var(--step-3);
+}
+
+.h3 {
+  font-size: var(--step-1);
+  letter-spacing: -0.015em;
+}
+
+/* Section heading row: title on the left, "see more" button on the right. */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(2rem, 5vw, 3.25rem);
+}
+
+.section-head .stack {
+  --gap: 0.85rem;
+  max-width: 62rem;
+}
+
+.section-head .lede {
+  max-width: 46rem;
+}
+
+/* "Next section" link at the bottom of the home hero: a plain anchor. */
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color var(--t-hover) var(--ease-out);
+}
+
+.scroll-hint:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Key figures inside data text (**markup**, see lib/rich). */
+.rich-strong {
+  font-weight: 650;
+  color: var(--accent);
+}
+
+/* ---------- Links & buttons ---------- */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.more svg,
+.btn .arrow {
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.more:hover {
+  color: var(--accent);
+}
+
+.more:hover svg,
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 550;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--ease),
+    background-color 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--ink);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Disabled: dimmed, dashed and inert, so the state never relies on color alone. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--muted);
+  background: transparent;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.btn:disabled:hover,
+.btn:disabled:active {
+  border-color: var(--line);
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  border-color: var(--ink);
+}
+
+/* Secondary call to action ("Ver más"): visible but quieter than primary. */
+.btn-secondary {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.btn svg {
+  flex: none;
+}
+
+/* External links: icon + hidden "opens in a new tab". */
+.ext-icon {
+  flex: none;
+  opacity: 0.75;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+}
+
+/* Flex items, not line boxes: no baseline gap, every chip on the same row line. */
+.chips > li {
+  display: flex;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/*
+ * Hover lift: only transform and opacity animate. The shadow and the accent
+ * outline live on a pseudo-element whose opacity fades in, so nothing
+ * repaints the card itself and the rounded edge never flickers.
+ */
+.card-link {
+  transition: transform var(--t-hover) var(--ease-out);
+}
+
+.card-link::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    var(--shadow-lg);
+  opacity: 0;
+  transition: opacity var(--t-hover) var(--ease-out);
+  pointer-events: none;
+}
+
+.card-link:hover,
+.card-link:focus-within {
+  transform: translateY(-2px);
+}
+
+.card-link:hover::before,
+.card-link:focus-within::before {
+  opacity: 1;
+}
+
+/* Makes the whole card clickable through its main link, keeping one tab stop. */
+.stretched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.stretched:focus-visible {
+  outline: none;
+}
+
+.stretched:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Independent links inside a stretched card sit above the stretched area. */
+.card .chip,
+.card .stats a,
+.card .over {
+  position: relative;
+  z-index: 2;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 20rem)), 1fr));
+  gap: var(--gap, 1.25rem);
+  list-style: none;
+}
+
+.card-grid > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * Contribution lists ("Aportes", "¿Qué hice?"): the only bulleted lists on
+ * the site. At most 5 brief items; neutral markers (never the accent), the
+ * lead phrase and the figures in semibold ink, comfortable line-height.
+ */
+.aportes {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 50rem;
+  padding-left: 1.15rem;
+  font-size: var(--step-0);
+  line-height: 1.6;
+}
+
+.aportes > li {
+  padding-left: 0.35rem;
+}
+
+.aportes > li::marker {
+  color: var(--muted);
+}
+
+.aportes strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.aportes-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/*
+ * Key–value stats. Always 3 or 6 cells (enforced in lib/derive), laid out
+ * with container queries so the grid never leaves an empty cell:
+ * 3 → 1 or 3 columns, 6 → 2 or 3 columns.
+ */
+.stats-wrap {
+  container-type: inline-size;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--line);
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.stats[data-n='4'],
+.stats[data-n='6'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* Three short counts: one row at every width instead of three stacked cells. */
+.stats[data-n='3'][data-compact] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@container (min-width: 30rem) {
+  .stats[data-n='3'],
+  .stats[data-n='6'] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/*
+ * Each cell spans two rows of the parent grid (label, value) through subgrid,
+ * so in every row of cells the values share one line even when a label wraps
+ * to two lines in a neighbouring cell.
+ */
+.stats > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0.25rem;
+  align-content: start;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+}
+
+.stats dt,
+.stats dd {
+  align-self: start;
+}
+
+.stats dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.stats dd {
+  font-size: var(--step-1);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.stats dd a {
+  /* A taller hit area (at least 24 px) without moving the text. */
+  display: inline-block;
+  padding-block: 0.2em;
+  margin-block: -0.2em;
+  color: var(--ink);
+}
+
+/* ---------- Breadcrumbs ---------- */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  list-style: none;
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.crumbs li + li::before {
+  content: '/';
+  color: var(--muted);
+}
+
+.crumbs a,
+.crumbs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.75rem;
+}
+
+.crumbs a {
+  color: var(--muted);
+}
+
+/* "Back to home" on top-level pages: a little more air before the page title. */
+p.crumbs {
+  margin-bottom: 0.6rem;
+}
+
+.crumbs a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Motion ---------- */
+/*
+ * Motion rules: 150–300 ms, ease-out for entrances, transform/translate and
+ * opacity only (no filters, no animated shadows or clip-paths on large
+ * areas, nothing that changes layout), small distances. Everything below
+ * exists only with prefers-reduced-motion: no-preference, and every element
+ * is fully visible without it (or without support for the feature).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Page transitions (cross-document View Transitions, Chromium 126+; other
+   * browsers navigate normally). One sequence, never two pages mixed:
+   * - root (everything without a name of its own): the old screen fades out
+   *   where it was (0–140 ms), then the new one fades in rising 8 px
+   *   (120–420 ms). Root snapshots are what the viewport shows, so a page
+   *   left half-way down stays put while it fades instead of jumping to its
+   *   top. No crossfade, so a language switch never shows both languages.
+   *   (main is deliberately NOT named: a named group would snapshot all of
+   *   main and, with its animation off, draw the old page at the new page's
+   *   scroll position.)
+   * - header: an in-place crossfade timed to that swap, so an identical
+   *   header reads as still and a language switch changes its words with the
+   *   page.
+   * - The new page's hero skips its own entrance (html.vt-in, set by the
+   *   head script on `pagereveal`): the transition is its entrance, and no
+   *   element is left at an invisible first frame inside the snapshot.
+   */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(site-header) {
+    animation: none;
+  }
+
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header) {
+    animation-duration: 240ms;
+    animation-delay: 60ms;
+    animation-timing-function: linear;
+    /*
+     * The old/new images inherit their fill mode from the group, whose
+     * animation is none: without this, both show at full opacity during the
+     * delay, so the new header flashes in, drops back to the old one and only
+     * then crossfades (ES → EN → ES → EN on a language switch).
+     */
+    animation-fill-mode: both;
+  }
+
+  ::view-transition-old(root) {
+    animation: 140ms linear both vt-fade-out;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    animation: 300ms var(--ease-out) 120ms both vt-in;
+    mix-blend-mode: normal;
+  }
+
+  /*
+   * Shared elements (view-transition-class: shared): a project cover from
+   * its card to the project hero, a tech icon from its card to the tech
+   * page. The box travels for the whole page swap (420 ms, the same span as old-out + new-in) on a symmetric
+   * curve, so it leaves while the old page fades and lands as the new one
+   * arrives instead of teleporting in the first 80 ms. Old and new images
+   * crossfade over the same span (UA default), at their own aspect ratio.
+   */
+  /* Tech icons get their name from the head script only while they travel. */
+  [data-vt-icon] {
+    view-transition-class: shared;
+  }
+
+  ::view-transition-group(*.shared) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  ::view-transition-old(*.shared),
+  ::view-transition-new(*.shared) {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /*
+   * A name present on only one side (a project cover on a page that has
+   * dozens, with no partner on the other page) is just part of that page:
+   * it fades with it instead of popping in ahead of the content.
+   */
+  ::view-transition-old(*.shared):only-child {
+    animation: 140ms linear both vt-fade-out;
+  }
+
+  ::view-transition-new(*.shared):only-child {
+    animation: 300ms var(--ease-out) 120ms both vt-in;
+  }
+
+  /*
+   * Once the transition ends the head script marks those elements .entered
+   * and drops vt-in, so the class never outlives the transition (no later
+   * entrance on the page is silently skipped) and the hero does not replay.
+   */
+  /* `html` raises the specificity above view-scoped rules such as HomeView's `.rise`. */
+  html.vt-in :is(.enter, .rise),
+  html :is(.enter, .rise).entered {
+    animation: none;
+  }
+
+  /*
+   * Entrances on scroll (.reveal): section headings, cards, list items and
+   * metrics fade in rising 16 px the first time they are clearly in view, and
+   * stay revealed (scripts/reveal.ts adds .in / .in-anim; html.rv exists only
+   * once that script runs, so without it nothing is ever hidden). Opacity and
+   * `translate` only (compositor); `translate` rather than `transform`, so
+   * hover lifts never fight it. `--rv-d` (set by the script) staggers the
+   * elements revealed together in reading order.
+   */
+  html.rv .reveal:not(.in) {
+    opacity: 0;
+  }
+
+  .reveal.in-anim {
+    animation: reveal 640ms var(--ease-out) var(--rv-d, 0ms) both;
+  }
+
+  /* Home hero on load: a short fade/rise sequence (under 500 ms in total). */
+  .enter {
+    animation: enter 300ms var(--ease-out) calc(min(var(--i, 0), 4) * 40ms) both;
+  }
+
+  /*
+   * The largest text of the first screen (its LCP element) rises without
+   * fading: it is painted from the first frame, so the page does not count as
+   * loaded only once the stagger ends.
+   */
+  .enter.no-fade {
+    animation-name: rise-only;
+  }
+}
+
+@keyframes rise-only {
+  from {
+    translate: 0 10px;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/*
+ * Theme change: the new theme is revealed in a circle growing from the theme
+ * button (scripts/theme.ts animates the clip-path). While it runs, the page
+ * is one single snapshot: every element drops its view-transition name
+ * (including names added later, such as shared tech icons), there is no default
+ * crossfade, and no element runs its own color transition under the live
+ * "new" image (dozens of hover transitions repainting would make the circle
+ * stutter).
+ */
+html.theme-vt * {
+  view-transition-name: none !important;
+}
+
+html.theme-vt,
+html.theme-vt * {
+  transition: none !important;
+}
+
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-vt::view-transition-new(root) {
+  z-index: 1;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  :root,
+  :root[data-theme='dark'] {
+    color-scheme: light;
+    --bg: #fff;
+    --bg-alt: #fff;
+    --surface: #fff;
+    --ink: #000;
+    --muted: #333;
+    --line: #bbb;
+    --accent: #000;
+    --accent-soft: #eee;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .rail,
+  .scroll-hint,
+  .lightbox,
+  [data-filters],
+  .gallery-controls,
+  .theme,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .section {
+    padding-block: 1.25rem;
+  }
+
+  .card,
+  .stats,
+  li,
+  figure {
+    break-inside: avoid;
+  }
+
+  .card-link::before,
+  .stretched::after {
+    display: none;
+  }
+
+  .reveal,
+  .enter {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+  }
+
+  /* Show where external links go. */
+  a[target='_blank'][href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    color: #333;
+    word-break: break-all;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+}
+
+/* A sheet is open (menu: scripts/menu.ts, diagram: scripts/diagram.ts): the page stays put under it. */
+html.scroll-lock {
+  overflow: hidden;
+}

@@ -1,0 +1,251 @@
+---
+/**
+ * Project card. The title link is stretched over the card (one tab stop for
+ * the card); tech chips are separate links layered above it, so clicking a
+ * chip goes to that technology, not to the project.
+ * The cover never changes on hover: it is the shared element of the page
+ * transition to the project (view-transition-name), so it must match the
+ * project page's cover.
+ */
+import { titleOf } from '../data/projects';
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import TechChip from './TechChip.astro';
+import ConfidentialCover from './ConfidentialCover.astro';
+import { t } from '../i18n/ui';
+import { paths } from '../i18n/paths';
+import { industries } from '../data/industries';
+import { projectImages, WIDTHS } from '../lib/images';
+import { periodLabel, experienceById, listedIds, cardChips } from '../lib/derive';
+import type { Project } from '../data/projects';
+import { shortOf } from '../data/experience';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  /** Heading level inside the card, so pages keep a logical outline. */
+  level?: 2 | 3;
+  priority?: boolean;
+  /** Horizontal layout for a lone project (no grid around it). */
+  wide?: boolean;
+  /** Image `sizes`, matching the grid the card lives in. */
+  sizes?: string;
+}
+
+const { project: p, lang, level = 3, priority = false, wide = false } = Astro.props;
+const sizes =
+  Astro.props.sizes ??
+  (wide
+    ? '(min-width: 64rem) 38rem, calc(100vw - 2rem)'
+    : '(min-width: 80rem) 24rem, (min-width: 48rem) calc(50vw - 3rem), calc(100vw - 2rem)');
+const ui = t(lang);
+const Heading = `h${level}` as 'h2' | 'h3';
+const [cover] = projectImages(p.slug);
+const exp = experienceById(p.experienceId);
+// Up to four chips that fit two rows on the narrowest card, plus one or two more on wider cards (see cardChips).
+const chips = cardChips(listedIds(p.tech), lang, p.versions);
+---
+
+<article
+  class:list={['card', 'card-link', 'project-card', { wide }]}
+  data-tech={p.tech.join(' ')}
+  data-company={p.experienceId}
+  data-industry={p.industry}
+>
+  <div class="media" style={`view-transition-name: vt-${p.slug}; view-transition-class: shared`}>
+    {
+      cover ? (
+        <Picture
+          src={cover}
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={WIDTHS}
+          sizes={sizes}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ) : (
+        <ConfidentialCover slug={p.slug} label={ui.projects.confidential} />
+      )
+    }
+  </div>
+  <div class="body">
+    <p class="meta mono">
+      <span>{shortOf(exp, lang)}</span>
+      <span aria-hidden="true">·</span>
+      <span>{industries[p.industry][lang]}</span>
+    </p>
+    <Heading class="title">
+      <a class="stretched" href={paths.project(lang, p.slug)}>{titleOf(p, lang)}</a>
+    </Heading>
+    <p class="tagline">{p.tagline[lang]}</p>
+    <ul class="chips">
+      {
+        chips.map(({ id, extra }) => (
+          <li class:list={{ extra }}>
+            <TechChip id={id} lang={lang} versions={p.versions} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="foot">
+      <span class="mono muted">{periodLabel(p.start, p.end, lang)}</span>
+      <span class="cta" aria-hidden="true">{ui.projects.open} <Icon name="arrowRight" size={16} /></span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .project-card {
+    display: grid;
+    /* minmax(0, 1fr): a long unbreakable line inside can never widen the card past its border. */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  /*
+   * The image frame clips itself with its own radius, so whatever animates
+   * inside never touches the card's rounded edge.
+   */
+  .media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: clip;
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .media :global(picture),
+  .media :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .media :global(img) {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+
+  .body {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.1rem 1.2rem 1.2rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .title {
+    font-size: var(--step-1);
+  }
+
+  .title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .tagline {
+    color: var(--muted);
+  }
+
+  .chips {
+    margin-top: 0.25rem;
+  }
+
+  /* Extras were packed for a chip list of at least 300 px (CHIPS_WIDE_PX in lib/derive.ts; body >= 338 px): below that, they go. */
+  .body {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 337px) {
+    .extra {
+      display: none;
+    }
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.35rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Date and link never break inside; when they do not fit side by side, they stack (wide cards always do). */
+  .foot > * {
+    white-space: nowrap;
+  }
+
+  @container (max-width: 320px) {
+    .foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .cta :global(svg) {
+    transition: transform var(--t-hover) var(--ease-out);
+  }
+
+  .project-card:hover .cta :global(svg) {
+    transform: translateX(4px);
+  }
+
+  /* Lone project: image and text side by side on wide screens. */
+  @media (min-width: 56rem) {
+    .wide {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .wide .media {
+      aspect-ratio: auto;
+      min-height: 100%;
+      border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
+      border-bottom: 0;
+      border-right: 1px solid var(--line);
+    }
+
+    .wide .body {
+      align-content: center;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      gap: 0.8rem;
+    }
+
+    .wide .title {
+      font-size: var(--step-2);
+    }
+
+    .wide .foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+</style>

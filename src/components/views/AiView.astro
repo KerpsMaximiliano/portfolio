@@ -1,0 +1,458 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import Icon, { type IconName } from '../Icon.astro';
+import TechIcon from '../TechIcon.astro';
+import { t } from '../../i18n/ui';
+import { paths, sectionAlternates } from '../../i18n/paths';
+import { ai } from '../../data/ai';
+import { getTech } from '../../data/tech';
+import { techName, hasPage } from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+const { organic, sdd } = ai.modes;
+const railItems = [
+  { id: 'intro', label: ui.rail.aiIntro },
+  { id: 'flow', label: ui.rail.aiFlow },
+  { id: 'practice', label: ui.rail.aiPractice },
+  { id: 'standards', label: ui.ai.standards },
+];
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.ai.title} | Maximiliano Kerps`}
+  description={ai.meta[lang]}
+  alternates={sectionAlternates('ai')}
+  section="ai"
+>
+  <SectionRail label={ui.rail.label} items={railItems} />
+
+  <PageHero lang={lang} title={ui.ai.title} crumbs={[{ label: ui.nav.ai }]}>
+    <blockquote class="principle">
+      <p>{ai.principle[lang]}</p>
+    </blockquote>
+    <p class="lede">{ai.intro[lang]}</p>
+    <section id="tools" class="tools-panel" aria-labelledby="tools-title" slot="aside">
+      <h2 id="tools-title" class="tools-title mono">{ui.ai.tools}</h2>
+      <ul class="tools">
+        {
+          ai.tools.map((tool) => (
+            <li class:list={['card', { 'card-link': hasPage(tool.techId) }, 'tool', tool.level]}>
+              <span class="tool-head">
+                <TechIcon id={tool.techId} size={26} />
+                {hasPage(tool.techId) ? (
+                  <a class="tool-name stretched" href={paths.tech(lang, tool.techId)}>
+                    {techName(getTech(tool.techId), lang)}
+                  </a>
+                ) : (
+                  <span class="tool-name">{techName(getTech(tool.techId), lang)}</span>
+                )}
+                <span class="level mono">{ui.ai.level[tool.level]}</span>
+              </span>
+              <p class="muted">{tool.text[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </PageHero>
+
+  <section id="flow" class="section section-alt" aria-labelledby="flow-title">
+    <div class="container stack" style="--gap: 2rem">
+      <div class="stack" style="--gap: 0.75rem">
+        <h2 id="flow-title" class="h2">{ui.ai.flow}</h2>
+        <p class="lede">{ui.ai.flowIntro}</p>
+      </div>
+
+      <div class="modes">
+        <section class="card mode" aria-labelledby="mode-organic">
+          <p class="when mono"><span>{ui.ai.when}:</span> {organic.when[lang]}</p>
+          <h3 id="mode-organic" class="mode-title">{organic.title[lang]}</h3>
+          <p>{organic.text[lang]}</p>
+          <ol class="loop" aria-hidden="true">
+            <li>{lang === 'es' ? 'Propongo' : 'I propose'}</li>
+            <li>{lang === 'es' ? 'El agente implementa' : 'The agent implements'}</li>
+            <li>{lang === 'es' ? 'Reviso y ajusto' : 'I review and adjust'}</li>
+          </ol>
+        </section>
+
+        <section class="card mode mode-sdd" aria-labelledby="mode-sdd">
+          <p class="when mono"><span>{ui.ai.when}:</span> {sdd.when[lang]}</p>
+          <h3 id="mode-sdd" class="mode-title">{sdd.title[lang]}</h3>
+          <p>{sdd.text[lang]}</p>
+          <ol class="pipeline">
+            {
+              ai.pipeline.map((step, i) => (
+                <li class="step">
+                  <span class="num mono">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="step-label">{step.label[lang]}</span>
+                  <span class="step-text muted">{step.text[lang]}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="practice" class="section" aria-label={`${ui.ai.orchestration}, ${ui.ai.review}`}>
+    <div class="container cols">
+      <div class="stack col" style="--gap: 1.25rem">
+        <h2 class="h3 col-title"><Icon name="layers" size={22} />{ui.ai.orchestration}</h2>
+        <ul class="list">
+          {ai.orchestration.map((o) => <li>{o[lang]}</li>)}
+        </ul>
+        <p class="framework">{ai.framework[lang]}</p>
+      </div>
+      <div class="stack col" style="--gap: 1.25rem">
+        <h2 class="h3 col-title"><Icon name="eye" size={22} />{ui.ai.review}</h2>
+        <ul class="lenses">
+          {ai.review.lenses.map((l) => <li class="lens mono">{l.label[lang]}</li>)}
+        </ul>
+        <p>{ai.review.text[lang]}</p>
+        <h2 class="h3 col-title sub"><Icon name="brain" size={22} />{ui.ai.memory}</h2>
+        <p>{ai.memory[lang]}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="standards" class="section section-alt" aria-labelledby="standards-title">
+    <div class="container stack" style="--gap: 2rem">
+      <h2 id="standards-title" class="h2 col-title"><Icon name="shield" size={34} />{ui.ai.standards}</h2>
+      <ul class="standards">
+        {
+          ai.standards.map((s) => (
+            <li class="card standard reveal">
+              <h3 class="std-title"><Icon name={s.icon as IconName} size={20} />{s.title[lang]}</h3>
+              <p class="muted">{s.text[lang]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* The guiding principle: full 1px accent border on the accent tint. */
+  .principle {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--accent-soft);
+    border-radius: var(--radius);
+    max-width: 52rem;
+  }
+
+  .principle p {
+    font-size: var(--step-2);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  /* Tools: a compact column beside the hero text, not a section of their own. */
+  .tools-panel {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .tools-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .tools {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .tool {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 1rem 1.2rem;
+  }
+
+  .tool p {
+    font-size: 0.95rem;
+  }
+
+  .tool.primary {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .tool-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .tool-name {
+    font-size: var(--step-1);
+    font-weight: 650;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .level {
+    margin-left: auto;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .primary .level {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .modes {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 64rem) {
+    .modes {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: start;
+    }
+  }
+
+  .mode {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .mode-sdd {
+    border-color: var(--accent);
+  }
+
+  .when {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+  }
+
+  .when span {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .mode-title {
+    font-size: var(--step-2);
+  }
+
+  /* Organic loop: three steps that circle back. */
+  .loop {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+    counter-reset: loop;
+  }
+
+  .loop li {
+    counter-increment: loop;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px dashed var(--line);
+    border-radius: 0.6rem;
+    font-weight: 550;
+  }
+
+  .loop li::before {
+    content: counter(loop);
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .loop li:last-child::after {
+    content: '↺';
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+
+  /* 8 phases: 1, 2 or 4 columns so rows are always full. */
+  .pipeline {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) - 0.2rem);
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  @media (min-width: 40rem) {
+    .pipeline {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .pipeline {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .step {
+    display: grid;
+    gap: 0.3rem;
+    align-content: start;
+    padding: 1rem 1.1rem 1.15rem;
+    background: var(--surface);
+  }
+
+  .num {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .step-label {
+    font-size: var(--step-0);
+    font-weight: 650;
+  }
+
+  .step-text {
+    font-size: 0.88rem;
+  }
+
+  .cols {
+    display: grid;
+    gap: 3rem;
+  }
+
+  @media (min-width: 56rem) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+
+  .col-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .h3.col-title {
+    font-size: var(--step-2);
+  }
+
+  .col-title :global(svg) {
+    color: var(--accent);
+    flex: none;
+  }
+
+  .sub {
+    margin-top: 1.5rem;
+  }
+
+  .list {
+    display: grid;
+    gap: 0.85rem;
+    padding-left: 1.2rem;
+  }
+
+  .list li::marker {
+    color: var(--muted);
+  }
+
+  .framework {
+    padding: 0.85rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
+    border-radius: 0.6rem;
+  }
+
+  .lenses {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .lens {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    font-size: 0.85rem;
+  }
+
+  /* 8 standards: 1, 2 or 4 columns, rows always full. */
+  .standards {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .standards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .standards {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .standard {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.25rem 1.3rem;
+  }
+
+  .std-title {
+    display: flex;
+    align-items: start;
+    gap: 0.6rem;
+    font-size: var(--step-0);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .std-title :global(svg) {
+    flex: none;
+    margin-top: 0.05rem;
+    color: var(--accent);
+  }
+</style>

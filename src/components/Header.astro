@@ -1,0 +1,789 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../i18n/ui';
+import { paths, type Section } from '../i18n/paths';
+import { otherLang, type Lang } from '../i18n/types';
+import { PALETTES, DEFAULT_PALETTE } from '../config';
+
+interface Props {
+  lang: Lang;
+  alternates: Record<Lang, string>;
+  section?: Section | undefined;
+}
+
+const { lang, alternates, section } = Astro.props;
+const ui = t(lang);
+const target = otherLang(lang);
+
+const sections: Section[] = ['experience', 'projects', 'tech', 'ai', 'education', 'contact'];
+const links = sections.map((id) => ({ id, href: paths.section(lang, id), label: ui.nav[id] }));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <!-- Accessible name = visible text + hidden suffix, so voice users can say what they see. -->
+    <a class="brand" href={paths.home(lang)}>
+      <span class="mark" aria-hidden="true">MK</span>
+      <span class="brand-name">Maximiliano Kerps</span>
+      <span class="visually-hidden">, {ui.home}</span>
+    </a>
+
+    <!--
+      Navigation and preferences. Wide screens: laid out inline in the bar
+      (.panel is display: contents). Below 66rem: a full-height sheet under
+      the bar, opened by the menu button (scripts/menu.ts).
+    -->
+    <div class="panel" id="site-menu" data-menu-panel>
+      <nav class="nav" aria-label={ui.navLabel}>
+        <ul>
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} aria-current={section === l.id ? 'page' : undefined}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!--
+        Each control shows a tooltip on hover and keyboard focus (Esc hides it).
+        The tooltip repeats the accessible name, so it is hidden from assistive
+        tech. In the sheet, a visible row label names each control instead.
+      -->
+      <div class="prefs">
+        <div class="pref">
+          <span class="pref-label" aria-hidden="true">{ui.menu.language}</span>
+          <a
+            class="icon-btn lang has-tip"
+            href={alternates[target]}
+            hreflang={t(target).htmlLang}
+            lang={t(target).htmlLang}
+            aria-label={ui.langSwitch.title}
+          >
+            <Icon name="globe" />
+            <span class="lang-label">{ui.langSwitch.label}</span>
+            <span class="lang-code" aria-hidden="true">{target.toUpperCase()}</span>
+            <span class="tip" aria-hidden="true">{ui.langSwitch.title}</span>
+          </a>
+        </div>
+        <div class="pref">
+          <span class="pref-label" aria-hidden="true">{ui.menu.sound}</span>
+          <!-- Opt-in UI sounds, muted by default: a plain on/off toggle (scripts/sound.ts). -->
+          <button
+            type="button"
+            class="icon-btn sound has-tip"
+            id="sound-toggle"
+            aria-pressed="false"
+            data-on={ui.sound.on}
+            data-off={ui.sound.off}
+            data-unavailable={ui.sound.unavailable}
+            aria-label={ui.sound.on}
+          >
+            <Icon name="soundOff" class="i-off" />
+            <Icon name="soundOn" class="i-on" />
+            <span class="tip" aria-hidden="true" data-tip>{ui.sound.on}</span>
+          </button>
+        </div>
+        <div class="pref">
+          <span class="pref-label" aria-hidden="true">{ui.menu.theme}</span>
+          <!--
+            Theme control: one pill, two parts. Left: the two-state light/dark
+            toggle (its icon is the theme a click switches to, CSS). Right: a
+            disclosure that opens the palette list, native radios in a fieldset
+            (a labelled radio group with arrow keys for free). scripts/theme.ts.
+          -->
+          <div class="theme-ctl">
+            <button
+              type="button"
+              class="icon-btn theme has-tip"
+              id="theme-toggle"
+              data-to-light={ui.theme.light}
+              data-to-dark={ui.theme.dark}
+              aria-label={ui.theme.dark}
+            >
+              <Icon name="sun" class="i-light" />
+              <Icon name="moon" class="i-dark" />
+              <span class="tip" aria-hidden="true" data-tip>{ui.theme.dark}</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn pal-btn has-tip"
+              id="palette-toggle"
+              aria-expanded="false"
+              aria-controls="palette-menu"
+              aria-label={ui.theme.palette}
+            >
+              <span class="pal-dot" aria-hidden="true"></span>
+              <Icon name="chevronDown" size={14} class="pal-chev" />
+              <span class="tip" aria-hidden="true">{ui.theme.palette}</span>
+            </button>
+            <div class="pal-menu" id="palette-menu" hidden>
+              <fieldset>
+                <legend class="pal-legend mono">{ui.theme.palette}</legend>
+                {
+                  PALETTES.map((p) => (
+                    <label class="pal-option" data-swatch={p.id}>
+                      <input type="radio" name="palette" value={p.id} checked={p.id === DEFAULT_PALETTE} />
+                      <span class="pal-swatch" aria-hidden="true" />
+                      <span>{p.label[lang]}</span>
+                    </label>
+                  ))
+                }
+              </fieldset>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <!-- Command palette: the dialog and its index load on first use (scripts/palette-trigger.ts). -->
+      <button
+        type="button"
+        class="icon-btn search has-tip"
+        aria-label={ui.palette.open}
+        aria-keyshortcuts="Control+K Meta+K"
+        aria-haspopup="dialog"
+        data-search-trigger
+        data-pal-index={`/search-index.${lang}.json`}
+        data-pal-title={ui.palette.open}
+        data-pal-placeholder={ui.palette.placeholder}
+        data-pal-results={ui.palette.results}
+        data-pal-no-results={ui.palette.noResults}
+        data-pal-count={ui.palette.count}
+        data-pal-count-one={ui.palette.countOne}
+        data-pal-loading={ui.palette.loading}
+        data-pal-error={ui.palette.error}
+        data-pal-close={ui.palette.close}
+        data-pal-hint-move={ui.palette.hintMove}
+        data-pal-hint-open={ui.palette.hintOpen}
+        data-pal-hint-close={ui.palette.hintClose}
+      >
+        <Icon name="search" />
+        <span class="search-label" aria-hidden="true">{ui.palette.label}</span>
+        <!-- Drawn from data-shortcut in CSS, so it never enters the accessible name. -->
+        <kbd class="search-kbd" aria-hidden="true" data-shortcut="Ctrl K"></kbd>
+        <span class="tip" aria-hidden="true">{ui.palette.open}</span>
+      </button>
+      <!-- Small screens only: opens the sheet with the navigation and preferences. -->
+      <button
+        type="button"
+        class="icon-btn menu-btn"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        aria-label={ui.menu.label}
+        data-menu-btn
+      >
+        <Icon name="menu" class="i-menu" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import '../scripts/header';
+  import '../scripts/theme';
+  import '../scripts/sound';
+  import '../scripts/palette-trigger';
+  import '../scripts/menu';
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* Opaque on purpose: translucent headers let scrolled text bleed through. */
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    view-transition-name: site-header;
+  }
+
+  /* Header height = --header-h exactly (bar + 1px border). One row at every width. */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: calc(var(--header-h) - 1px);
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    min-height: 2.75rem;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.6rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Short labels ("IA", "AI") still get a full-size target. */
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    transition: color 160ms var(--ease);
+  }
+
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.45rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease);
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+
+  .nav a:hover::after {
+    transform: scaleX(0.4);
+  }
+
+  /*
+   * The current page is marked by color, the full underline and
+   * aria-current, never by font weight: a bolder label would be wider and
+   * shift the other items between pages.
+   */
+  .nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .actions,
+  .prefs,
+  .pref {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding-inline: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--ink);
+  }
+
+  /* ---------- Tooltips ---------- */
+  .has-tip {
+    position: relative;
+  }
+
+  .tip {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    right: 0;
+    z-index: 60;
+    padding: 0.35rem 0.7rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.8rem;
+    font-weight: 550;
+    line-height: 1.3;
+    white-space: nowrap;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -4px;
+    transition:
+      opacity 160ms var(--ease),
+      translate 160ms var(--ease),
+      visibility 0s linear 160ms;
+    pointer-events: none;
+  }
+
+  /* Small arrow pointing at the control. */
+  .tip::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    right: 1rem;
+    border: 5px solid transparent;
+    border-bottom-color: var(--ink);
+  }
+
+  .has-tip:hover .tip,
+  .has-tip:focus-visible .tip {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  .has-tip.tip-off .tip {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .tip kbd {
+    margin-left: 0.35rem;
+    padding: 0 0.3rem;
+    border: 1px solid color-mix(in srgb, var(--bg) 45%, transparent);
+    border-radius: 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  /* ---------- Search: label and shortcut visible, like angular.dev ---------- */
+  .search {
+    gap: 0.5rem;
+  }
+
+  /*
+   * Fixed height with the text centered on line-height 1 and an even 1px
+   * border; the key's depth is an inset shadow, so the box (and its text)
+   * stays vertically centered on the button's label.
+   */
+  .search-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 1.4rem;
+    min-width: 3.1rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 0.35rem;
+    background: var(--bg);
+    box-shadow: inset 0 -1px 0 var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .search-kbd::before {
+    content: attr(data-shortcut) / '';
+  }
+
+  /* With the label on screen the tooltip would only repeat it. */
+  .search .tip {
+    display: none;
+  }
+
+  /* ---------- Language: fixed width, so "English" / "Español" never move the header ---------- */
+  .lang {
+    width: 7.5rem;
+  }
+
+  /* ---------- Sound toggle ---------- */
+  .sound[aria-pressed='true'] :global(.i-off),
+  .sound[aria-pressed='false'] :global(.i-on) {
+    display: none;
+  }
+
+  .sound[aria-disabled='true'] {
+    cursor: not-allowed;
+    color: var(--muted);
+  }
+
+  /* ---------- Theme control: toggle + palette disclosure, one pill ---------- */
+  .theme-ctl {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .theme-ctl .theme {
+    border-radius: 999px 0 0 999px;
+    padding-inline: 0.6rem 0.5rem;
+  }
+
+  .pal-btn {
+    min-width: 0;
+    margin-left: -1px;
+    padding-inline: 0.4rem 0.55rem;
+    gap: 0.25rem;
+    border-radius: 0 999px 999px 0;
+  }
+
+  .theme-ctl .icon-btn:hover,
+  .theme-ctl .icon-btn:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  .pal-btn :global(.pal-chev) {
+    color: var(--muted);
+    transition: rotate 160ms var(--ease);
+  }
+
+  .pal-btn[aria-expanded='true'] :global(.pal-chev) {
+    rotate: 180deg;
+  }
+
+  /* The current palette at a glance: its accent. */
+  .pal-dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+
+  .pal-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 70;
+    min-width: 12rem;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .pal-menu[hidden] {
+    display: none;
+  }
+
+  .pal-menu fieldset {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .pal-legend {
+    padding: 0.25rem 0.5rem 0.4rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .pal-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.5rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.55rem;
+    font-size: 0.92rem;
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  .pal-option:hover {
+    background: var(--bg-alt);
+  }
+
+  .pal-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .pal-option:has(input:checked) {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .pal-option:has(input:checked)::after {
+    content: '✓';
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .pal-option:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  /* Each swatch: the palette's background (left half) and accent (right half) in the current theme. */
+  .pal-swatch {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: linear-gradient(90deg, var(--sw-bg) 50%, var(--sw) 50%);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+  }
+
+  [data-swatch='cobalto'] { --sw: #1f4fd1; --sw-bg: #f2f4f8; }
+  [data-swatch='pino'] { --sw: #0b6a6e; --sw-bg: #f0f5f3; }
+  [data-swatch='indigo'] { --sw: #5a3fc8; --sw-bg: #f5f3fa; }
+  [data-swatch='terracota'] { --sw: #a3470f; --sw-bg: #f7f2ea; }
+
+  :global(:root[data-theme='dark']) [data-swatch='cobalto'] { --sw: #86a8ff; --sw-bg: #0b0f17; }
+  :global(:root[data-theme='dark']) [data-swatch='pino'] { --sw: #5cc9c4; --sw-bg: #08110f; }
+  :global(:root[data-theme='dark']) [data-swatch='indigo'] { --sw: #b3a3ff; --sw-bg: #0e0c18; }
+  :global(:root[data-theme='dark']) [data-swatch='terracota'] { --sw: #f2a66d; --sw-bg: #14100c; }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) [data-swatch='cobalto'] { --sw: #86a8ff; --sw-bg: #0b0f17; }
+    :global(:root:not([data-theme='light'])) [data-swatch='pino'] { --sw: #5cc9c4; --sw-bg: #08110f; }
+    :global(:root:not([data-theme='light'])) [data-swatch='indigo'] { --sw: #b3a3ff; --sw-bg: #0e0c18; }
+    :global(:root:not([data-theme='light'])) [data-swatch='terracota'] { --sw: #f2a66d; --sw-bg: #14100c; }
+  }
+
+  /* ---------- Theme: the icon is the theme a click switches to ---------- */
+  .theme :global(.i-light) {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme :global(.i-light) {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .theme :global(.i-dark) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme :global(.i-light) {
+      display: block;
+    }
+
+    :global(:root:not([data-theme='light'])) .theme :global(.i-dark) {
+      display: none;
+    }
+  }
+
+  /* ---------- Menu button: hamburger, a cross while the sheet is open ---------- */
+  .menu-btn[aria-expanded='false'] :global(.i-close),
+  .menu-btn[aria-expanded='true'] :global(.i-menu) {
+    display: none;
+  }
+
+  .pref-label,
+  .lang-code {
+    display: none;
+  }
+
+  /*
+   * Below 66rem: brand, search and the menu button in the bar; the nav and the
+   * preferences live in a sheet that covers the page under the bar
+   * (scripts/menu.ts toggles .menu-open, makes the page inert and locks scroll).
+   */
+  @media (max-width: 65.99rem) {
+    .search-label,
+    .search-kbd {
+      display: none;
+    }
+
+    .search .tip {
+      display: block;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    :global(.site-header.menu-open) .panel {
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 1rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+    }
+
+    .nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    .nav a {
+      display: flex;
+      justify-content: flex-start;
+      min-height: 3.5rem;
+      padding-inline: 0.25rem;
+      border-radius: 0;
+      color: var(--ink);
+      font-size: var(--step-1);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .nav a::after {
+      left: 0.25rem;
+      right: auto;
+      width: 2rem;
+      bottom: 0.6rem;
+    }
+
+    .nav a[aria-current='page'] {
+      color: var(--accent);
+    }
+
+    .prefs {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .pref {
+      justify-content: space-between;
+      min-height: 3.5rem;
+    }
+
+    .pref-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* The row label names each control: no tooltips inside the sheet. */
+    .prefs .tip {
+      display: none;
+    }
+
+    /* The palette list opens upward-safe inside the scrolling sheet. */
+    .pal-menu {
+      right: 0;
+    }
+  }
+
+  @media (min-width: 66rem) {
+    .menu-btn {
+      display: none;
+    }
+
+    /* The sheet's wrapper disappears: nav and preferences join the bar's row. */
+    .panel {
+      display: contents;
+    }
+
+    /* Visual order = DOM (and Tab) order: navigation, preferences, search. */
+    .nav {
+      margin-inline: auto 1rem;
+    }
+
+    .actions {
+      margin-left: 0.5rem;
+    }
+  }
+
+  /* 66–78rem: everything on one row, the search and language as compact buttons. */
+  @media (min-width: 66rem) and (max-width: 77.99rem) {
+    .search-label,
+    .search-kbd,
+    .lang-label {
+      display: none;
+    }
+
+    .search .tip {
+      display: block;
+    }
+
+    .lang {
+      width: auto;
+    }
+
+    .lang-code {
+      display: inline;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .nav a {
+      padding-inline: 0.45rem;
+    }
+
+    .nav a::after {
+      left: 0.45rem;
+      right: 0.45rem;
+    }
+  }
+
+  /* Very narrow screens: the name stays in the accessible name, just not on screen. */
+  @media (max-width: 19.99rem) {
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+</style>

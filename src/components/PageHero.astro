@@ -1,0 +1,168 @@
+---
+/**
+ * Compact opening block of every inner page: breadcrumbs, the page title, a
+ * lede, optional extras (slot) and an optional aside column on desktop. As
+ * the first section of the page it fills the first screen on desktop (content
+ * centered), so landing shows one complete view instead of a hero plus a
+ * sliver of the next section. Every later section sizes to its content.
+ *
+ * The section id is "intro", the first entry of a page's section rail.
+ *
+ * Slots: `pre` (above the title: eyebrow, logo…), default (below the lede),
+ * `aside` (second column on desktop, below on mobile).
+ */
+import Crumbs from './Crumbs.astro';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lede?: string | undefined;
+  /** Breadcrumb items (see Crumbs); omit for pages without a trail (404). */
+  crumbs?: Array<{ label: string; href?: string }>;
+  /**
+   * Title scale: "xl" for short titles, "lg" for long ones (roles). By default
+   * "xl", unless there is an aside column and the title has a long word
+   * ("Administración"), which would not fit the narrower column at xl.
+   */
+  size?: 'xl' | 'lg';
+  /** The title is a role (company pages): on phones it reserves three lines, see .ph-role. */
+  role?: boolean;
+  /** Aside column width on desktop. */
+  aside?: 'narrow' | 'wide';
+  /** Vertical alignment of the two columns: centered (short heroes) or top (long content, company pages). */
+  align?: 'center' | 'start';
+  /** Also fill the viewport on phones and tablets (404 only); desktop fills unless `compact`. */
+  fill?: boolean;
+  /**
+   * Content-sized on desktop too: for listing pages whose short intro would
+   * otherwise push the list itself below the first screen (/proyectos/).
+   */
+  compact?: boolean;
+}
+
+const { lang, title, lede, crumbs, aside = 'narrow', role = false, align = 'center', fill = false, compact = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+const longestWord = Math.max(...title.split(/\s+/).map((w) => w.length));
+const size = Astro.props.size ?? (hasAside && longestWord > 8 ? 'lg' : 'xl');
+---
+
+<section id="intro" class:list={['page-hero', { 'ph-fill': fill, 'ph-compact': compact }]} aria-labelledby="page-title">
+  <div class:list={['container', 'ph-grid', { 'has-aside': hasAside, 'aside-wide': aside === 'wide', 'align-start': align === 'start' }]}>
+    <div class="ph-main">
+      {crumbs && <Crumbs lang={lang} items={crumbs} />}
+      <slot name="pre" />
+      <h1 id="page-title" class:list={['ph-title', `ph-${size}`, { 'ph-role': role }]}>{title}</h1>
+      {lede && <p class="lede ph-lede">{lede}</p>}
+      <slot />
+    </div>
+    {
+      hasAside && (
+        <div class="ph-aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    position: relative;
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  .ph-fill {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--header-h));
+  }
+
+  /* Desktop: the opening section is one full first screen. */
+  @media (min-width: 64rem) {
+    .page-hero:not(.ph-compact) {
+      display: grid;
+      align-content: center;
+      min-height: calc(100svh - var(--header-h));
+    }
+  }
+
+  /* Same backdrop as the home hero: accent glow + dot grid (static, never animated). */
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(50rem 22rem at 85% 0%, var(--accent-soft), transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--line) 80%, transparent) 1px, transparent 0) 0 0 / 28px 28px;
+    mask-image: linear-gradient(to bottom, black 50%, transparent);
+  }
+
+  .ph-grid {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .align-start {
+    align-items: start;
+  }
+
+  .ph-main {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .ph-main > :global(*) {
+    max-width: 100%;
+  }
+
+  .ph-title {
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .ph-xl {
+    font-size: var(--step-3);
+    font-weight: 750;
+  }
+
+  .ph-lg {
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  /*
+   * Phones: long titles (roles) take two or three lines depending on the
+   * language; reserving three keeps the rest of the hero still when switching.
+   */
+  @media (max-width: 47.99rem) {
+    .ph-role {
+      min-height: 3lh;
+    }
+  }
+
+  .ph-lede {
+    max-width: 44rem;
+  }
+
+  .ph-aside {
+    min-width: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .has-aside {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+
+    .aside-wide {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    }
+  }
+</style>

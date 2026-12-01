@@ -1,0 +1,12 @@
+---
+import CompanyView from '../../components/views/CompanyView.astro';
+import { experience, type Experience } from '../../data/experience';
+
+export function getStaticPaths() {
+  return experience.map((exp) => ({ params: { id: exp.id }, props: { exp } }));
+}
+
+const { exp } = Astro.props as { exp: Experience };
+---
+
+<CompanyView lang="es" exp={exp} />

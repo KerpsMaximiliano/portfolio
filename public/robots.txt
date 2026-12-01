@@ -1,0 +1,6 @@
+# Search engines and AI crawlers are welcome: visibility helps the job search.
+# A plain-text profile summary for AI assistants lives at /llms.txt.
+User-agent: *
+Allow: /
+
+Sitemap: https://maximilianokerps.com/sitemap-index.xml

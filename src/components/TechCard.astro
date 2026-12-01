@@ -1,0 +1,131 @@
+---
+/**
+ * Technology card: icon, name (the only link, stretched over the card), a
+ * one-line description and where it was applied (evidence, not time): counts
+ * of projects and organizations, or the name when there is only one.
+ */
+import TechIcon from './TechIcon.astro';
+import { t } from '../i18n/ui';
+import { paths } from '../i18n/paths';
+import { techName, usageEvidence, type TechUsage } from '../lib/derive';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  usage: TechUsage;
+  lang: Lang;
+  /** Heading level of the name inside the page outline. */
+  level?: 2 | 3 | 4;
+}
+
+const { usage: u, lang, level = 3 } = Astro.props;
+const ui = t(lang);
+const Heading = `h${level}` as 'h2' | 'h3' | 'h4';
+// Tier A: listed first and visually emphasized.
+const core = u.tech.tier === 'A';
+const evidence = usageEvidence(u, lang);
+// Studied entries (no professional use): a "studied" tag and how it was learned, instead of evidence.
+const studied = u.tech.evidence === 'study';
+---
+
+<article class:list={['card', 'card-link', 'tech-card', { 'is-core': core, 'is-studied': studied }]}>
+  <div class="tc-head">
+    <!-- data-vt-icon: the detail page it opens; the head script morphs this icon into that page's (Layout). -->
+    <span class="tc-icon" data-vt-icon={paths.tech(lang, u.tech.id)}><TechIcon id={u.tech.id} size={26} /></span>
+    <Heading class="tc-name"><a class="stretched" href={paths.tech(lang, u.tech.id)}>{techName(u.tech, lang)}</a></Heading>
+  </div>
+  <p class="tc-summary">{u.tech.summary[lang]}</p>
+  <p class="tc-meta mono">
+    {core && <span class="tc-core">{ui.tech.core}</span>}
+    {studied && <span class="tc-study">{ui.tech.studiedTag}</span>}
+    {studied && u.tech.learned && <span>{u.tech.learned[lang]}</span>}
+    {!studied && evidence.length > 0 && <span>{evidence.join(' · ')}</span>}
+  </p>
+</article>
+
+<style>
+  .tech-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.65rem;
+    padding: 1.1rem 1.2rem 1rem;
+    height: 100%;
+  }
+
+  .tc-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* Tier A: full 1px accent border, a faint accent tint, stronger icon box and a "core" tag. */
+  .is-core {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+  }
+
+  .is-core .tc-icon {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--accent-soft);
+  }
+
+  .tc-core {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .tc-study {
+    padding: 0.05rem 0.5rem;
+    border: 1px dashed var(--line);
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+  }
+
+  .tc-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--bg);
+  }
+
+  .tc-name {
+    min-width: 0;
+    hyphens: auto;
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .tc-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .tc-summary {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .tc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+</style>

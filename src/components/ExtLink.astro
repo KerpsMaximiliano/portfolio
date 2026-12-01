@@ -1,0 +1,31 @@
+---
+/**
+ * External link: opens in a new tab so the visitor never loses the site,
+ * with a visible icon and a hidden "(opens in a new tab)" for screen readers.
+ * noopener + noreferrer: the new page gets no handle on this one and no referrer.
+ */
+import Icon from './Icon.astro';
+import { t } from '../i18n/ui';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  href: string;
+  lang: Lang;
+  class?: string;
+  /** rel="me" for profile links (identity verification on other sites). */
+  me?: boolean;
+  /** Hide the trailing external icon (when the slot already has one). */
+  icon?: boolean;
+  iconSize?: number;
+}
+
+const { href, lang, class: className, me = false, icon = true, iconSize = 14 } = Astro.props;
+const ui = t(lang);
+const rel = [me && 'me', 'noopener', 'noreferrer'].filter(Boolean).join(' ');
+---
+
+<a href={href} class={className} target="_blank" rel={rel}>
+  <slot />
+  {icon && <Icon name="external" size={iconSize} class="ext-icon" />}
+  <span class="visually-hidden">{ui.newTab}</span>
+</a>

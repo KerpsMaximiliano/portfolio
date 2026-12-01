@@ -1,0 +1,77 @@
+---
+import TechIcon from './TechIcon.astro';
+import { paths } from '../i18n/paths';
+import { techLabel, hasPage } from '../lib/derive';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  id: string;
+  lang: Lang;
+  versions?: Record<string, string> | undefined;
+  /** Render as plain text (e.g. inside a link card, where nested links are invalid). */
+  static?: boolean;
+  size?: 'sm' | 'md';
+}
+
+const { id, lang, versions, static: staticProp = false, size = 'sm' } = Astro.props;
+const label = techLabel(id, lang, versions);
+// Entries without a page (most of tier C): plain text, never a link.
+const isStatic = staticProp || !hasPage(id);
+const Tag = isStatic ? 'span' : 'a';
+---
+
+<Tag class:list={['chip', `chip-${size}`]} href={isStatic ? undefined : paths.tech(lang, id)}>
+  <span class="ci" aria-hidden="true"><TechIcon id={id} size={size === 'md' ? 16 : 13} /></span>
+  <span>{label}</span>
+</Tag>
+
+<style>
+  /*
+   * Fixed height and a fixed icon box: brand glyphs and monograms differ in
+   * visual size, so every chip lines up on the same row and baseline.
+   */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 1.75rem;
+    padding: 0 0.6rem 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.82rem;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      border-color 160ms var(--ease),
+      background-color 160ms var(--ease),
+      transform 160ms var(--ease);
+  }
+
+  .ci {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .chip-md {
+    height: 2.25rem;
+    padding: 0 0.85rem 0 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .chip-md .ci {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  a.chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+  }
+</style>

@@ -1,0 +1,106 @@
+---
+/**
+ * The address never appears in the HTML: it ships as reversed fragments and is
+ * assembled in the browser. Cheap protection against harvesting bots and AI
+ * scrapers; people see a normal mailto link and a copy button.
+ */
+import Icon from './Icon.astro';
+import { t } from '../i18n/ui';
+import { profile } from '../data/profile';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  size?: 'sm' | 'md' | 'lg';
+  /** Show the copy button (off where space is tight, e.g. the footer). */
+  copy?: boolean;
+}
+
+const { lang, size = 'md', copy = true } = Astro.props;
+const ui = t(lang);
+const rev = (s: string) => [...s].reverse().join('');
+---
+
+<div
+  class:list={['email', `email-${size}`]}
+  data-email
+  data-u={rev(profile.email.user)}
+  data-d={rev(profile.email.domain)}
+  data-copied={ui.contact.copied}
+  data-failed={ui.contact.copyFailed}
+>
+  <a class="address" href="#" data-address hidden>
+    <Icon name="mail" size={size === 'lg' ? 22 : size === 'sm' ? 16 : 18} />
+    <span data-text></span>
+  </a>
+  {
+    copy && (
+      <>
+        <button type="button" class="btn copy" data-copy hidden>
+          <Icon name="copy" />
+          <span data-label>{ui.contact.copy}</span>
+        </button>
+        <p class="status visually-hidden" role="status" data-status></p>
+      </>
+    )
+  }
+  <noscript><p class="muted">{ui.contact.noscript}</p></noscript>
+</div>
+
+<script>
+  import '../scripts/email';
+</script>
+
+<style>
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .address {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration-color: var(--accent);
+  }
+
+  /* Never broken mid-word: the script puts a <wbr> before the @, the only allowed break. */
+  .address [data-text] {
+    min-width: 0;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .email-sm .address {
+    min-height: 2.25rem;
+    font-weight: 550;
+  }
+
+  /*
+   * Large: the size follows the box width (container query units), so the
+   * whole address fits on one line in any column; capped at --step-2.
+   */
+  .email-lg {
+    container-type: inline-size;
+  }
+
+  .email-lg .address {
+    font-size: clamp(1.05rem, 5.6cqi, var(--step-2));
+    letter-spacing: -0.02em;
+  }
+
+  .address:hover {
+    color: var(--accent);
+  }
+
+  .address[hidden],
+  .copy[hidden] {
+    display: none;
+  }
+</style>

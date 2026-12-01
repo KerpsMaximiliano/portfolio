@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import ContactChannels from '../ContactChannels.astro';
+import ContactDetails from '../ContactDetails.astro';
+import { t } from '../../i18n/ui';
+import { sectionAlternates } from '../../i18n/paths';
+import { profile } from '../../data/profile';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const ui = t(lang);
+---
+
+<Layout
+  lang={lang}
+  title={`${ui.contact.title} | ${profile.name}`}
+  description={ui.contact.intro}
+  alternates={sectionAlternates('contact')}
+  section="contact"
+>
+  <!--
+    The whole page is its hero, laid out like the home Contact section (same
+    components): title, invitation and direct channels on the left, the
+    "Datos" card with the CV on the right, across the full container width.
+  -->
+  <PageHero lang={lang} title={ui.contact.title} lede={ui.contact.intro} crumbs={[{ label: ui.contact.title }]}>
+    <div class="channels">
+      <ContactChannels lang={lang} />
+    </div>
+    <ContactDetails slot="aside" lang={lang} level={2} />
+  </PageHero>
+</Layout>
+
+<style>
+  /* Full column width: the address sizes itself to its container (EmailReveal). */
+  .channels {
+    justify-self: stretch;
+    margin-top: 0.75rem;
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../i18n/ui';
+import { cvFor } from '../lib/cv';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  variant?: 'primary' | 'secondary';
+}
+
+const { lang, variant = 'primary' } = Astro.props;
+const ui = t(lang);
+// The PDF in the page's language; the Spanish one (labelled so) until it exists.
+const cv = cvFor(lang);
+---
+
+<!--
+  Opens in a new tab rather than forcing a download: in-app browsers (LinkedIn,
+  mail apps) handle a forced download poorly; the PDF viewer offers saving.
+-->
+{cv && (
+<a class:list={['btn', { 'btn-primary': variant === 'primary' }]} href={cv.href} hreflang={t(cv.lang).htmlLang} target="_blank" rel="noopener">
+  <Icon name="download" />
+  <span>{ui.hero.cv}</span>
+  <span class="visually-hidden">({ui.pdf(cv.size, cv.lang !== lang)}) {ui.newTab}</span>
+</a>
+)}

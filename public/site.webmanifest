@@ -1,0 +1,16 @@
+{
+  "name": "Maximiliano Kerps · Tech Lead · Arquitecto de Software",
+  "short_name": "M. Kerps",
+  "description": "Portafolio de Maximiliano Kerps: Tech Lead y Arquitecto de Software (Angular, NestJS, Node.js).",
+  "lang": "es-AR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#f2f4f8",
+  "theme_color": "#f2f4f8",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

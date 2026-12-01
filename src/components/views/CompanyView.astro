@@ -1,0 +1,575 @@
+---
+import { titleOf } from '../../data/projects';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../PageHero.astro';
+import SectionRail from '../SectionRail.astro';
+import Icon from '../Icon.astro';
+import Rich from '../Rich.astro';
+import StackGroups from '../StackGroups.astro';
+import ProjectCard from '../ProjectCard.astro';
+import ImpactChart from '../ImpactChart.astro';
+import Pager from '../Pager.astro';
+import Stats from '../Stats.astro';
+import ArchDiagram from '../ArchDiagram.astro';
+import { diagramFor } from '../../data/diagrams';
+import { t } from '../../i18n/ui';
+import { paths, alternatesFor } from '../../i18n/paths';
+import { experience, shortOf, type Experience } from '../../data/experience';
+import { industries } from '../../data/industries';
+import { profile } from '../../data/profile';
+import {
+  experienceTechIds,
+  experienceIndustries,
+  projectsOf,
+  highlightFor,
+  periodLabel,
+  companyStats,
+  groupByKind,
+  listedIds,
+  ORG_LABEL,
+} from '../../lib/derive';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+  lang: Lang;
+  exp: Experience;
+}
+
+const { lang, exp } = Astro.props;
+const ui = t(lang);
+const ps = projectsOf(exp.id);
+const hl = highlightFor(exp, lang);
+const stats = companyStats(exp, lang, ui.experience, (slug) => paths.project(lang, slug));
+const index = experience.findIndex((e) => e.id === exp.id);
+const prev = experience[(index - 1 + experience.length) % experience.length]!;
+const next = experience[(index + 1) % experience.length]!;
+// Tiers A and B only: tier C entries appear on project pages, not here.
+const groups = groupByKind(listedIds(experienceTechIds(exp)));
+const inds = experienceIndustries(exp);
+/*
+ * From this many categories (AISA has 13) the stack
+ * would make the right column far taller than the left one: it gets a
+ * full-width band of balanced columns instead, and a lone project moves up
+ * into the aside.
+ */
+const WIDE_STACK_MIN_GROUPS = 11;
+const wideStack = groups.length >= WIDE_STACK_MIN_GROUPS;
+// Architecture diagrams of this organization's projects (MUVIN for AISA…).
+const withDiagram = ps.flatMap((p) => {
+  const diagram = diagramFor(p.slug);
+  return diagram ? [{ project: p, diagram }] : [];
+});
+/** Longest <title> before the role is dropped from it (search results cut longer ones). */
+const TITLE_MAX = 80;
+const fullTitle = `${shortOf(exp, lang)}: ${exp.role[lang]} | ${profile.name}`;
+const title = fullTitle.length <= TITLE_MAX ? fullTitle : `${shortOf(exp, lang)} | ${profile.name}`;
+// One opening block holds the role, what I did and the stack; the rail lists what follows.
+const railItems = [
+  { id: 'intro', label: ui.rail.intro },
+  ...(exp.id === 'aisa' ? [{ id: 'impact', label: ui.rail.impact }] : []),
+  ...(wideStack ? [{ id: 'stack', label: ui.rail.tech }] : []),
+  ...(ps.length > 1 ? [{ id: 'projects', label: ui.experience.projects }] : []),
+  ...(ps.length === 1 && !wideStack ? [{ id: 'project', label: ui.experience.project }] : []),
+  ...withDiagram.map(({ project }, i) => ({
+    id: i === 0 ? 'architecture' : `architecture-${project.slug}`,
+    label: withDiagram.length > 1 ? `${ui.project.architecture} · ${titleOf(project, lang)}` : ui.project.architecture,
+  })),
+  { id: 'all', label: ui.rail.orgs },
+];
+---
+
+<Layout
+  lang={lang}
+  title={title}
+  description={exp.meta?.[lang] ?? exp.about[lang]}
+  alternates={alternatesFor(paths.experience, exp.id)}
+  section="experience"
+>
+  <SectionRail label={ui.rail.label} items={railItems} />
+
+  <!--
+    Two columns on desktop, so a role with little content fits in one or two
+    screens: left, the role, period, context and what I did; right, the key
+    figure, facts and technologies by category. A lone project gets its own
+    full-width band right after, so both columns stay about the same height;
+    a role with a very large stack (wideStack) swaps them: the project sits in
+    the right column and the stack gets the full-width band.
+  -->
+  <PageHero
+    lang={lang}
+    title={exp.role[lang]}
+    lede={exp.about[lang]}
+    size="lg"
+    role
+    align="start"
+    crumbs={[{ label: ui.experience.title, href: paths.section(lang, 'experience') }, { label: shortOf(exp, lang) }]}
+  >
+    <p class="company" slot="pre">
+      <Icon name={exp.type === 'institution' ? 'award' : 'building'} size={20} />
+      <span>{exp.company[lang]}</span>
+      <span class="org-type mono">{ORG_LABEL[exp.type][lang]}</span>
+    </p>
+    <p class="when mono">
+      <Icon name="calendar" size={16} />
+      <span>{periodLabel(exp.start, exp.end, lang)}</span>
+      {
+        exp.place && (
+          <>
+            <span aria-hidden="true">·</span>
+            <Icon name="pin" size={16} />
+            <span>{exp.place[lang]}</span>
+          </>
+        )
+      }
+    </p>
+    {exp.note && <p class="note">{exp.note[lang]}</p>}
+    {
+      exp.confidential && (
+        <p class="confidential mono">
+          <Icon name="lock" size={16} />
+          {ui.experience.confidential}
+        </p>
+      )
+    }
+
+    <div id="did" class="did">
+      <h2 class="h3 aportes-title">{ui.experience.whatIDid}</h2>
+      <ul class="aportes">
+        {exp.bullets.map((b) => <li class="reveal"><Rich text={b[lang]} /></li>)}
+      </ul>
+    </div>
+
+
+    <div class="side" slot="aside">
+      {
+        hl && (
+          <div class="highlight">
+            <p class="hl-text">
+              <span class="value">{hl.value}</span>
+              <span class="hl-label">{hl.label}</span>
+            </p>
+            {hl.steps && (
+              <ol class="steps" aria-hidden="true">
+                {hl.steps.map((v, i) => (
+                  <li style={`--s:${i}`}>{v}</li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )
+      }
+      <Stats items={stats} />
+      {
+        inds.length > 1 && (
+          <ul class="chips">
+            {inds.map((i) => (
+              <li class="industry mono">{industries[i][lang]}</li>
+            ))}
+          </ul>
+        )
+      }
+      {
+        wideStack ? (
+          ps.length === 1 && (
+            <section id="project" class="project" aria-labelledby="project-title">
+              <h2 id="project-title" class="panel-title mono">{ui.experience.project}</h2>
+              <ProjectCard project={ps[0]!} lang={lang} sizes="(min-width: 64rem) 30rem, calc(100vw - 2rem)" />
+            </section>
+          )
+        ) : (
+          <section id="stack" class="panel" aria-labelledby="stack-title">
+            <h2 id="stack-title" class="panel-title mono">{ui.experience.stack}</h2>
+            <StackGroups groups={groups} lang={lang} />
+          </section>
+        )
+      }
+
+    </div>
+  </PageHero>
+
+  {
+    exp.id === 'aisa' && (
+      <section id="impact" class="section section-alt" aria-labelledby="impact-title">
+        <div class="container stack" style="--gap: 2rem">
+          <div class="stack reveal" style="--gap: 0.75rem">
+            <h2 id="impact-title" class="h2">{ui.impact.title}</h2>
+            <p class="lede">{ui.impact.context}</p>
+          </div>
+          <ImpactChart lang={lang} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    ps.length === 1 && !wideStack && (
+      <section id="project" class="section section-tight" aria-labelledby="project-title">
+        <div class="container stack" style="--gap: 1.5rem">
+          <h2 id="project-title" class="h3 reveal">{ui.experience.project}</h2>
+          <div class="reveal">
+            <ProjectCard project={ps[0]!} lang={lang} wide sizes="(min-width: 64rem) 38rem, calc(100vw - 2rem)" />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    wideStack && (
+      <section id="stack" class="section section-tight" aria-labelledby="stack-title">
+        <div class="container stack" style="--gap: 1.5rem">
+          <h2 id="stack-title" class="h3 reveal">{ui.experience.stack}</h2>
+          <StackGroups groups={groups} lang={lang} wide />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    ps.length > 1 && (
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <div class="container stack" style="--gap: 2rem">
+          <h2 id="projects-title" class="h2 reveal">{ui.experience.projects}</h2>
+          <ul class="card-grid">
+            {ps.map((p) => (
+              <li class="reveal">
+                <ProjectCard project={p} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    withDiagram.map(({ project, diagram }, i) => (
+      <section
+        id={i === 0 ? 'architecture' : `architecture-${project.slug}`}
+        class="section"
+        aria-labelledby={`arch-${project.slug}-title arch-${project.slug}-project`}
+      >
+        <div class="container stack" style="--gap: 2rem">
+          <div class="section-head reveal">
+            <div class="stack">
+              <p id={`arch-${project.slug}-project`} class="eyebrow">{titleOf(project, lang)}</p>
+              <h2 id={`arch-${project.slug}-title`} class="h2">{ui.project.architecture}</h2>
+            </div>
+            <a class="btn btn-secondary" href={paths.project(lang, project.slug)}>
+              <span>{ui.projects.open}</span>
+              <Icon name="arrowRight" class="arrow" />
+            </a>
+          </div>
+          <ArchDiagram lang={lang} id={project.slug} diagram={diagram} />
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="all" class="section section-tight section-alt" aria-labelledby="companies">
+    <div class="container all">
+      <h2 id="companies" class="h3">{ui.experience.companies}</h2>
+      <ul class="company-list" style={`--rows:${Math.ceil(experience.length / 2)}`}>
+        {
+          experience.map((e) => {
+            const inner = (
+              <>
+                <span class="c-name">{shortOf(e, lang)}</span>
+                <span class="c-role muted">{e.role[lang]}</span>
+                <span class="c-date mono muted">{e.start.slice(0, 4)}</span>
+              </>
+            );
+            // The current page is not a link: a static "you are here" row.
+            return e.id === exp.id ? (
+              <li>
+                <span class="c-row is-current" aria-current="page">
+                  {inner}
+                  <span class="here mono">{ui.experience.here}</span>
+                </span>
+              </li>
+            ) : (
+              <li>
+                <a class="c-row" href={paths.experience(lang, e.id)}>
+                  {inner}
+                  {e.type === 'institution' && <span class="here mono muted">{ORG_LABEL[e.type][lang]}</span>}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <Pager
+        label={ui.experience.companies}
+        prev={{ href: paths.experience(lang, prev.id), title: shortOf(prev, lang), label: ui.prev }}
+        next={{ href: paths.experience(lang, next.id), title: shortOf(next, lang), label: ui.next }}
+      />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .company {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .org-type {
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted);
+  }
+
+  /* A side note: full 1px accent border on a faint tint (no one-sided accent edge). */
+  .note {
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    background: var(--accent-soft);
+    border-radius: 0.6rem;
+    max-width: 46rem;
+  }
+
+  .confidential {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+  }
+
+  /* ---------- What I did: right under the context, same column ---------- */
+  .did {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ---------- Right column: figure, facts, stack ---------- */
+  .side {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .highlight {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+  }
+
+  .hl-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  /*
+   * Migration ladder (Travelier): every version between the first and the
+   * last as a step on one line; the ends are solid, the steps in between
+   * outlined. Purely visual: the figure above already says it.
+   */
+  .steps {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0.9rem;
+    top: 50%;
+    height: 2px;
+    background: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    color: var(--accent);
+  }
+
+  .steps li:first-child,
+  .steps li:last-child {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .steps li {
+      animation: step-in 360ms var(--ease-out) calc(var(--s) * 55ms + 200ms) both;
+    }
+  }
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  .value {
+    font-size: var(--step-3);
+    font-weight: 750;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .hl-label {
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  .industry {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    font-size: 0.78rem;
+  }
+
+  .panel {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  /* The lone project, under what I did: a horizontal card on wide screens. */
+  .project {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+
+  .panel-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* ---------- Companies and institutions ---------- */
+  .all {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .company-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    column-gap: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Wide screens: two columns of rows, half the height. */
+  @media (min-width: 64rem) {
+    .company-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-template-rows: repeat(var(--rows), auto);
+    }
+  }
+
+  .c-row {
+    display: grid;
+    grid-template-columns: minmax(6rem, 9rem) 1fr auto auto;
+    gap: 1rem;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  a.c-row:hover {
+    background: var(--surface);
+  }
+
+  .c-name {
+    font-weight: 650;
+  }
+
+  .here {
+    grid-column: 4;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* "You are here": accent tint and tag, no hover, not focusable. */
+  .is-current {
+    position: relative;
+    background: var(--accent-soft);
+    cursor: default;
+  }
+
+  .is-current .c-name,
+  .is-current .here {
+    color: var(--accent);
+  }
+
+  .is-current .here {
+    font-weight: 600;
+  }
+
+  @media (max-width: 40rem) {
+    .c-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .c-role {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      font-size: 0.9rem;
+    }
+
+    .c-date {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .here {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+</style>

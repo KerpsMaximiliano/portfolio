@@ -1,0 +1,290 @@
+---
+/**
+ * Before → after comparison. Each row reads label | bar | value, so "Antes"
+ * and "Después" sit in the same place on every bar. Semantic colors: red for
+ * the "before" (bad) state, green for the "after" (good) one, never color
+ * alone: the words and an icon (✕ / ✓, ↓ on the change) carry the meaning.
+ * A drop to zero reads "a cero", never "100%" (which sounds inflated).
+ * Neutral metrics (tone: 'neutral', e.g. team size) show the same numbers and
+ * bars in neutral ink, without ✕ / ✓ or a percentage: a change of scale, not
+ * a trophy. The "after" bar shrinks from the "before" length once, when its
+ * metric is mostly visible (scripts/reveal.ts, data-reveal="deep");
+ * static with reduced motion. Numbers are static text.
+ */
+import { t } from '../i18n/ui';
+import { impact, type ImpactMetric } from '../data/profile';
+import type { Lang } from '../i18n/types';
+
+interface Props {
+  lang: Lang;
+  /** Limit how many metrics to show (home teaser). */
+  limit?: number;
+  metrics?: ImpactMetric[];
+  /** Heading level for each metric label. */
+  level?: 3 | 4;
+}
+
+const { lang, limit, metrics = impact, level = 3 } = Astro.props;
+const ui = t(lang);
+const items = metrics.slice(0, limit ?? metrics.length);
+const ratio = (m: ImpactMetric) => (m.before === 0 ? 0 : m.after / m.before);
+const drop = (m: ImpactMetric) => Math.round((1 - ratio(m)) * 100);
+const Heading = `h${level}` as 'h3' | 'h4';
+---
+
+<ul class="impact" data-count={items.length}>
+  {
+    items.map((m) => (
+      <li class:list={['metric', 'reveal', { neutral: m.tone === 'neutral' }]} data-reveal="deep">
+        <div class="top">
+          <Heading class="label">{m.label[lang]}</Heading>
+          {
+            m.tone !== 'neutral' && (
+              <p class="drop mono">
+                <span aria-hidden="true">↓</span>{' '}
+                {m.after === 0 ? ui.impact.toZero : <>{drop(m)}%<span class="visually-hidden"> {ui.impact.drop}</span></>}
+              </p>
+            )
+          }
+        </div>
+        <p class="numbers">
+          <span class="before">
+            <span class="visually-hidden">{ui.impact.before}: </span>
+            {m.beforeLabel}
+          </span>
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+          <span class="after">
+            <span class="visually-hidden">{ui.impact.after}: </span>
+            {m.afterLabel}
+
+          </span>
+          {m.unit && <span class="unit">{m.unit[lang]}</span>}
+        </p>
+        <div class="bars" aria-hidden="true" style={`--after:${Math.max(ratio(m) * 100, 2)}%`}>
+          <span class="tag tag-before">{m.tone !== 'neutral' && <span class="sym">✕</span>}{ui.impact.before}</span>
+          <span class="track"><span class="bar bar-before" /></span>
+          <span class="val val-before">{m.beforeLabel}</span>
+          <span class="tag tag-after">{m.tone !== 'neutral' && <span class="sym">✓</span>}{ui.impact.after}</span>
+          <span class="track"><span class="bar bar-after" /></span>
+          <span class="val val-after">{m.afterLabel}</span>
+        </div>
+        {m.detail && <p class="detail muted">{m.detail[lang]}</p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .impact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  /* Four metrics: two by two (never three and an orphan). */
+  .impact[data-count='4'] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  }
+
+  .metric {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .top {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .label {
+    font-size: var(--step-0);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .drop {
+    flex: none;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--good-soft);
+    color: var(--good);
+    font-weight: 650;
+  }
+
+  .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    line-height: 1;
+  }
+
+  .before {
+    font-size: var(--step-2);
+    font-weight: 600;
+    color: var(--bad);
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: color-mix(in srgb, var(--bad-bar) 70%, transparent);
+  }
+
+  .arrow {
+    font-size: var(--step-1);
+    color: var(--muted);
+  }
+
+  .after {
+    font-size: clamp(3rem, 2rem + 4vw, 4.5rem);
+    font-weight: 750;
+    letter-spacing: -0.05em;
+    color: var(--good);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Always on its own line: inline, it fit beside short values and wrapped under long ones, so cards differed. */
+  .unit {
+    flex-basis: 100%;
+    font-size: var(--step-0);
+    color: var(--muted);
+  }
+
+  /* label | track | value, twice: tags and values line up on both rows. */
+  .bars {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .tag,
+  .val {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .sym {
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    font-weight: 700;
+  }
+
+  .tag-before,
+  .val-before {
+    color: var(--bad);
+  }
+
+  .tag-after {
+    color: var(--good);
+  }
+
+  .val {
+    min-width: 2.5rem;
+    text-align: right;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .val-after {
+    color: var(--good);
+  }
+
+  .track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-alt);
+  }
+
+  .bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .bar-before {
+    background: var(--bad-bar);
+  }
+
+  .bar-after {
+    background: var(--good-bar);
+    clip-path: inset(0 calc(100% - var(--after)) 0 0 round 999px);
+  }
+
+  .detail {
+    font-size: 0.9rem;
+  }
+
+  /* Neutral metric: same layout, neutral ink; no strike-through on "before". */
+  .neutral :is(.after, .tag-after, .val-before, .val-after, .tag-before) {
+    color: var(--ink);
+  }
+
+  .neutral .before {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .neutral .bar-before {
+    background: var(--line);
+  }
+
+  .neutral .bar-after {
+    background: var(--muted);
+  }
+
+  /*
+   * The "after" bar shrinks from the "before" length once, when most of its
+   * metric is visible (.deep, scripts/reveal.ts): slow enough to be seen.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Waiting (script running, not yet in view): the bar shows the "before" length. */
+    :global(html.rv) .metric:not(:global(.deep)) .bar-after {
+      clip-path: inset(0 0 0 0 round 999px);
+    }
+
+    .metric:global(.deep) .bar-after {
+      animation: shrink 1200ms var(--ease-out) 250ms both;
+    }
+
+    /* Done (scripts/reveal.ts): static final length, no animation left on the layer. */
+    .metric:global(.deep.settled) .bar-after {
+      animation: none;
+    }
+  }
+
+  /* Printed: every bar at its final length, wherever the reader scrolled. */
+  @media print {
+    .bar-after {
+      animation: none !important;
+      clip-path: inset(0 calc(100% - var(--after)) 0 0 round 999px) !important;
+    }
+  }
+
+  @keyframes shrink {
+    from {
+      clip-path: inset(0 0 0 0 round 999px);
+    }
+  }
+</style>
+

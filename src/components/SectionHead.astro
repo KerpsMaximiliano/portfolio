@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  more?: { href: string; label: string } | undefined;
+}
+
+const { id, eyebrow, title, intro, more } = Astro.props;
+---
+
+<!-- Fades in as it enters the viewport (.reveal, global.css). -->
+<div class="section-head reveal">
+  <div class="stack">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h2 id={id} class="h2">{title}</h2>
+    {intro && <p class="lede">{intro}</p>}
+  </div>
+  {
+    more && (
+      <a class="btn btn-secondary" href={more.href}>
+        <span>{more.label}</span>
+        <Icon name="arrowRight" class="arrow" />
+      </a>
+    )
+  }
+</div>
