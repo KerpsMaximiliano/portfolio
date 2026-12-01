@@ -87,6 +87,7 @@ const entries: Experience[] = [
     },
     start: '2025-04',
     end: null,
+    place: { es: 'Santa Fe, Argentina', en: 'Santa Fe, Argentina' },
     mode: 'onsite',
     confidential: true,
     context: {
