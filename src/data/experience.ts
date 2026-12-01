@@ -114,6 +114,14 @@ const entries: Experience[] = [
         es: '**Lidero un equipo multidisciplinario** con Scrum, que **redimensioné de 13 a 5 personas**.',
         en: '**Lead a cross-functional team** with Scrum, **resized from 13 to 5 people**.',
       },
+      {
+        es: '**Responsable técnico del servicio ante BCR**, con reporte al CTO y las decisiones sobre el equipo delegadas, incluidas incorporaciones y desvinculaciones.',
+        en: '**Technically accountable for the service to BCR**, reporting to the CTO, with team decisions delegated to me, including hiring and offboarding.',
+      },
+      {
+        es: '**Interlocutor técnico del Director y la PM de BCR**: evalúo alternativas para sus requerimientos y asisto a los Product Owners con el roadmap.',
+        en: '**Technical counterpart to BCR’s Director and PM**: I weigh options for their requests and help the Product Owners shape the roadmap.',
+      },
     ],
   },
   {
@@ -235,8 +243,8 @@ const entries: Experience[] = [
     end: '2024-02',
     mode: 'remote',
     note: {
-      es: 'En paralelo con mi trabajo en i2T S.A., como contratista independiente de una consultora.',
-      en: 'In parallel with my job at i2T S.A., as an independent contractor for a consultancy.',
+      es: 'En paralelo con mi trabajo en i2T S.A. y luego en Kanddys, como contratista independiente de una consultora.',
+      en: 'In parallel with my job at i2T S.A. and then at Kanddys, as an independent contractor for a consultancy.',
     },
     about: {
       es: 'Consultora de desarrollo de software que me asignaba proyectos de sus clientes. Cada uno era un rubro, un equipo y un problema distinto: desde estabilizar una aplicación heredada hasta construir un sitio desde cero.',
@@ -318,10 +326,18 @@ const entries: Experience[] = [
     end: '2023-11',
     place: { es: 'Santa Fe, Argentina', en: 'Santa Fe, Argentina' },
     mode: 'onsite',
+    note: {
+      es: 'A tiempo parcial, en paralelo con mi trabajo en i2T S.A.',
+      en: 'Part-time, in parallel with my job at i2T S.A.',
+    },
     bullets: [
       {
         es: '**Docente de Lógica y Estructura de Datos**: algoritmos, ingeniería de software y patrones de diseño.',
         en: '**Taught Logic and Data Structures**: algorithms, software engineering and design patterns.',
+      },
+      {
+        es: 'Diseñé y corregí **trabajos prácticos y exámenes**.',
+        en: 'Designed and graded **assignments and exams**.',
       },
     ],
   },
