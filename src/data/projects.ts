@@ -272,9 +272,7 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'nestjs', 'typescript', 'ngrx', 'graphql', 'apollo', 'socketio', 'capacitor', 'pwa', 'i18n', 'google-maps', 'openai-api', 'bff', 'performance', 'mongodb', 'firebase', 'figma', 'jira'],
     images: ['laia_kja2it', 'laia-2_xy68wb', 'laia-3_hmnxsg', 'laia-4_bbqe9a', 'laia-5_wlcnpt', 'laia-6_wjfa5l'],
-    links: {
-      repo: 'https://github.com/KerpsMaximiliano?tab=repositories&q=kanddys',
-    },
+    links: {},
   },
   {
     slug: 'nitrophyl',
@@ -317,7 +315,7 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'typescript', 'rxjs', 'angular-material', 'fuse', 'tailwind', 'i18n', 'apexcharts', 'pdf', 'pwa', 'asana'],
     images: ['nitrophyl_awzeth', 'nitrophyl-2_hknhf9', 'nitrophyl-3_icuxfi', 'nitrophyl-4_egntpd', 'nitrophyl-5_gfggn2', 'nitrophyl-6_dk0qz2'],
-    links: { repo: 'https://github.com/KerpsMaximiliano/nitrophyl' },
+    links: {},
   },
   {
     slug: 'terraz',
@@ -364,7 +362,6 @@ export const projects: Project[] = [
     images: ['terraz_lasvpf', 'terraz-2_czntaq', 'terraz-3_olkolq', 'terraz-4_n40bka', 'terraz-5_o1e34o'],
     links: {
       site: 'https://terraz.com.ar/',
-      repo: 'https://github.com/KerpsMaximiliano/terraz-17',
     },
   },
   {
@@ -407,7 +404,6 @@ export const projects: Project[] = [
     images: ['cpau-institucional_kexd4v', 'cpau-institucional-2_lnknbl', 'cpau-institucional-3_uzbwgy', 'cpau-institucional-4_ui8jv6', 'cpau-institucional-5_opijng', 'cpau-institucional-6_ukxex0'],
     links: {
       site: 'https://www.cpau.org/',
-      repo: 'https://github.com/KerpsMaximiliano/cpau-user/tree/fix/profile',
     },
   },
   {
@@ -442,7 +438,7 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'typescript', 'rxjs', 'angular-material', 'jwt', 'chartjs', 'pdf', 'google-maps', 'digital-signature', 'pwa'],
     images: ['miinsys-admin_jkwgnl', 'miinsys-admin-2_ssqpqb', 'miinsys-admin-3_u2eso3', 'miinsys-admin-4_d4jezg', 'miinsys-admin-5_o1pw5e', 'miinsys-admin-6_andhy7'],
-    links: { repo: 'https://github.com/KerpsMaximiliano/miinsys-admin/tree/develop' },
+    links: {},
   },
   {
     slug: 'fashionar',
@@ -516,7 +512,6 @@ export const projects: Project[] = [
     images: ['cpau-revistas_tha7zo', 'cpau-revistas-2_giezdp', 'cpau-revistas-3_wqr4te', 'cpau-revistas-4_iaitag', 'cpau-revistas-5_gnyito', 'cpau-revistas-6_ujztr2'],
     links: {
       site: 'https://www.revistanotas.org/',
-      repo: 'https://github.com/KerpsMaximiliano/cpau-journals',
     },
   },
   {
@@ -551,7 +546,7 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'typescript', 'ngrx', 'rxjs', 'angular-material', 'bootstrap', 'chartjs', 'tinymce', 'jwt', 'sass', 'pwa'],
     images: ['cpau-admin_sdoqd4', 'cpau-admin-1_s7nqi5', 'cpau-admin-2_ctaoh0', 'cpau-admin-3_xqz6of', 'cpau-admin-4_ftg0qi', 'cpau-admin-5_ktrucb'],
-    links: { repo: 'https://github.com/KerpsMaximiliano/cpau-admin/tree/feature/analytics' },
+    links: {},
   },
   {
     slug: 'miinsys-usuario',
@@ -586,7 +581,7 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'typescript', 'rxjs', 'angular-material', 'echarts', 'pdf', 'google-maps', 'digital-signature', 'pwa'],
     images: ['miinsys-user_cfkikg', 'miinsys-user-2_hcpsjf'],
-    links: { repo: 'https://github.com/KerpsMaximiliano/miinsys-user/tree/develop' },
+    links: {},
   },
   {
     slug: 'sofrecom',
@@ -623,7 +618,6 @@ export const projects: Project[] = [
     images: ['sofrecom_aefo9k', 'sofrecom-1_h1wfdx', 'sofrecom-2_p8qoc8', 'sofrecom-3_cowakl', 'sofrecom-4_favvv7', 'sofrecom-5_yvh3ua'],
     links: {
       site: 'https://www.sofrecom.com/en',
-      repo: 'https://github.com/KerpsMaximiliano/sofrecom',
     },
   },
   {
@@ -661,6 +655,6 @@ export const projects: Project[] = [
     ],
     tech: ['angular', 'typescript', 'rxjs', 'angular-material', 'gitlab'],
     images: ['ams_mcisgy', 'ams-2_byowbm', 'ams-3_rrauhd', 'ams-4_bqz0f2', 'ams-5_vb2nvs', 'ams-6_xellsm'],
-    links: { repo: 'https://github.com/KerpsMaximiliano/ams/tree/develop' },
+    links: {},
   },
 ];
