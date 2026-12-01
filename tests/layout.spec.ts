@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
 
 /** Distinct row tops of the visible children of every match (chips, cells…). */
 const rowsPer = (page: Page, selector: string) =>

@@ -15,7 +15,8 @@
  *   VISUAL_AUDIT=1 npx playwright test visual-audit --project=desktop
  *   VISUAL_AUDIT_ROUTES=/,/proyectos/muvin/ ...   (subset)
  */
-import { test, expect, type Browser } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Browser } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';

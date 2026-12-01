@@ -1,5 +1,6 @@
 import { showControls } from './helpers';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /** Counts AudioContexts and started oscillators, so tests can prove nothing plays while off. */

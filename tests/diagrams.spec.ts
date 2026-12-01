@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('the MUVIN diagram is also on the AISA page, and selecting a node explains it', async ({ page }) => {
   await page.goto('/experiencia/aisa/');

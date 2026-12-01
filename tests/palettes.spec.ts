@@ -3,7 +3,7 @@
  * the header theme control.
  */
 import { showControls } from './helpers';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 /** The theme tokens a palette changes: accent, but also the page background, surfaces and borders. */

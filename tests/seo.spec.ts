@@ -3,7 +3,7 @@
  * based (no browser): canonical domain, meta lengths, link-preview images,
  * structured data, sitemap, icons and manifest. Runs once (desktop project).
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 

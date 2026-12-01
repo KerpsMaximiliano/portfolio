@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 /**
  * Small and medium screens: the header menu sheet, the diagram bottom sheet,

@@ -2,7 +2,8 @@
  * Two-state theme toggle: follows the OS until the visitor chooses, then the
  * explicit choice persists across navigation and reloads.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
 import { showControls } from './helpers';
 
 const PAGES = ['/experiencia/', '/proyectos/muvin/', '/tecnologias/', '/tecnologias/frameworks/angular/', '/ia/', '/formacion/', '/en/', '/contacto/'];

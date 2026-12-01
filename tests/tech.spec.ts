@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('tiers: tier A first and emphasized, tier C never listed', async ({ page }) => {
   await page.goto('/tecnologias/frameworks/');

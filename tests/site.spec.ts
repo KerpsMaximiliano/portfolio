@@ -3,7 +3,7 @@
  * every page loads without console errors (CSP violations show up there),
  * every inline script is allowed by the CSP, and every redirect is sound.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';

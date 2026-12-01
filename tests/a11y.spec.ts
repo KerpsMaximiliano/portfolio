@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
 /** Key routes in both languages. All run on desktop; MOBILE_ROUTES also on mobile. */

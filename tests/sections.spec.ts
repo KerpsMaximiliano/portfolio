@@ -4,7 +4,8 @@
  * printing, reveals above a #hash or a jump, the restored scroll position on
  * reload and back/forward, and shared-element transitions into a page.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
+import type { Page } from '@playwright/test';
 
 test.beforeEach(({}, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop');

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, isAnalyticsNoise } from './fixtures';
+import type { Page } from '@playwright/test';
 
 /** The CV is optional: no PDF in public/cv/ means no CV link anywhere. */
 const HAS_CV = existsSync('public/cv/maximiliano-kerps-cv.pdf');
@@ -13,12 +14,20 @@ const trackErrors = (page: Page) => {
 };
 
 test('no console errors or CSP violations on key pages', async ({ page }) => {
+  // Cloudflare Web Analytics: the CSP must let its beacon load, but from
+  // localhost its reports fail CORS, so an empty stand-in replaces it here.
+  const beacons: string[] = [];
+  await page.route('https://static.cloudflareinsights.com/**', (route) => {
+    beacons.push(route.request().url());
+    return route.fulfill({ contentType: 'text/javascript', body: '' });
+  });
   const errors = trackErrors(page);
   for (const route of ['/', '/proyectos/laia/', '/proyectos/muvin/', '/formacion/', '/contacto/', '/en/']) {
     await page.goto(route);
     await page.waitForLoadState('networkidle');
   }
   expect(errors).toEqual([]);
+  expect(beacons.length).toBeGreaterThan(0);
 });
 
 test('only the first section fills the screen; the others size to their content', async ({ page, isMobile }) => {
@@ -568,7 +577,7 @@ test('tech icon transition: card to tech page and back morphs both ways, no erro
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' });
   const errors: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+    if (m.type() === 'error' && !isAnalyticsNoise(m.text())) errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
   // Records, on every page, the snapshot groups of the incoming transition.

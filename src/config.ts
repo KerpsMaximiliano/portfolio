@@ -29,6 +29,7 @@ export const DEFAULT_PALETTE: PaletteId = 'cobalto';
  * dist/_headers is widened automatically for its two origins.
  */
 export const ANALYTICS = {
-  enabled: false,
-  token: '',
+  enabled: true,
+  // Site token of the maximilianokerps Pages project (public: it ships in every page).
+  token: '67565512e02f4f0e864c924e9b4eca95',
 };
