@@ -104,24 +104,16 @@ const entries: Experience[] = [
         en: 'Incidents **from over 50 to under 10 per sprint**, resolution **from over 72 to under 12 hours**.',
       },
       {
-        es: '**Nueva arquitectura en Angular 22 y NestJS 11**: microservicios REST con gateway, junto a lo heredado.',
-        en: '**New architecture on Angular 22 and NestJS 11**: REST microservices behind a gateway, beside the legacy.',
+        es: '**Nueva arquitectura de microservicios en Angular 22 y NestJS 11**, con Docker, CI/CD y migración de AWS a Azure.',
+        en: '**New microservices architecture on Angular 22 and NestJS 11**, with Docker, CI/CD and a move from AWS to Azure.',
       },
       {
-        es: '**Docker y CI/CD en GitHub Actions**, y **migración de desarrollo y QA de AWS a Azure**.',
-        en: '**Docker and CI/CD on GitHub Actions**, and **DEV and QA migrated from AWS to Azure**.',
+        es: '**Lidero el equipo con Scrum**: lo **redimensioné de 13 a 5 personas** y decido incorporaciones y bajas.',
+        en: '**Lead the team with Scrum**: **resized it from 13 to 5 people** and own hiring and offboarding.',
       },
       {
-        es: '**Lidero un equipo multidisciplinario** con Scrum, que **redimensioné de 13 a 5 personas**.',
-        en: '**Lead a cross-functional team** with Scrum, **resized from 13 to 5 people**.',
-      },
-      {
-        es: '**Responsable técnico del servicio ante BCR**, con reporte al CTO y las decisiones sobre el equipo delegadas, incluidas incorporaciones y desvinculaciones.',
-        en: '**Technically accountable for the service to BCR**, reporting to the CTO, with team decisions delegated to me, including hiring and offboarding.',
-      },
-      {
-        es: '**Interlocutor técnico del Director y la PM de BCR**: evalúo alternativas para sus requerimientos y asisto a los Product Owners con el roadmap.',
-        en: '**Technical counterpart to BCR’s Director and PM**: I weigh options for their requests and help the Product Owners shape the roadmap.',
+        es: '**Responsable técnico ante BCR**, con reporte al CTO; interlocutor de su Director y su PM.',
+        en: '**Technically accountable to BCR**, reporting to the CTO; counterpart to its Director and PM.',
       },
     ],
   },

@@ -592,7 +592,7 @@ export const projects: Project[] = [
     start: '2023-07',
     end: '2023-10',
     industry: 'telecom',
-    versions: { angular: '17' },
+    versions: { angular: '7' },
     tagline: { es: 'Gestión de recursos internos', en: 'Internal resource management' },
     summary: {
       es: 'Aplicación web interna que centraliza información y tareas clave para los empleados.',
