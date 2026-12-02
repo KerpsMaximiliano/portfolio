@@ -4,7 +4,7 @@ import Stats from './Stats.astro';
 import { t } from '../i18n/ui';
 import { paths } from '../i18n/paths';
 import { experience } from '../data/experience';
-import { months, durationLabel, highlightFor, periodLabel, companyStats, MODE_LABEL } from '../lib/derive';
+import { months, durationLabel, highlightFor, periodLabel, companyStats, modeLabel } from '../lib/derive';
 import type { Lang } from '../i18n/types';
 
 interface Props {
@@ -39,7 +39,7 @@ const items = experience.slice(0, limit ?? experience.length);
                 <span aria-hidden="true">·</span>
                 <span>{durationLabel(months(e.start, e.end), lang)}</span>
                 <span aria-hidden="true">·</span>
-                <span>{MODE_LABEL[e.mode][lang]}</span>
+                <span>{modeLabel(e, lang)}</span>
                 {e.end === null && <span class="live-tag">{ui.experience.current}</span>}
               </p>
               <h3 class="role">

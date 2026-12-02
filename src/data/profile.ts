@@ -4,13 +4,13 @@ export const profile = {
   name: 'Maximiliano Kerps',
   fullName: 'Maximiliano Ezequiel Kerps',
   /** Single headline, used in the hero, the footer and social cards. */
-  title: { es: 'Tech Lead · Arquitecto de Software', en: 'Tech Lead · Software Architect' } satisfies Localized,
+  title: { es: 'Tech Lead · Arquitecto de Software · Senior Full-Stack (Angular · NestJS)', en: 'Tech Lead · Software Architect · Senior Full-Stack (Angular · NestJS)' } satisfies Localized,
   /** Job titles for structured data (the headline, split). */
-  jobTitles: { es: ['Tech Lead', 'Arquitecto de Software'], en: ['Tech Lead', 'Software Architect'] },
+  jobTitles: { es: ['Tech Lead', 'Arquitecto de Software', 'Senior Full-Stack Developer'], en: ['Tech Lead', 'Software Architect', 'Senior Full-Stack Developer'] },
   /** Hero eyebrow: what the owner is looking for, where and when. */
   availability: {
-    es: 'Disponible para roles de Tech Lead / Arquitecto · Remoto · GMT-3',
-    en: 'Open to Tech Lead / Architect roles · Remote · GMT-3',
+    es: 'Disponible para roles de Tech Lead / Arquitecto · Presencial por cliente · abierto a 100 % remoto · GMT-3',
+    en: 'Open to Tech Lead / Architect roles · On-site for current client · open to fully remote · GMT-3',
   } satisfies Localized,
   /** The strongest result, in one sentence (home social card). Same claim as the meta description. */
   proof: {
@@ -55,12 +55,12 @@ export const profile = {
   },
   meta: {
     title: {
-      es: 'Maximiliano Kerps · Tech Lead y Arquitecto de Software (Angular, NestJS)',
-      en: 'Maximiliano Kerps · Tech Lead and Software Architect (Angular, NestJS)',
+      es: 'Maximiliano Kerps · Tech Lead · Arquitecto · Senior Full-Stack',
+      en: 'Maximiliano Kerps · Tech Lead · Architect · Senior Full-Stack',
     } satisfies Localized,
     description: {
-      es: 'Tech Lead y Arquitecto de Software (Angular, NestJS, Node.js). Llevé una plataforma crítica de 5+ caídas semanales a cero. Remoto, GMT-3.',
-      en: 'Tech Lead and Software Architect (Angular, NestJS, Node.js). Took a mission-critical platform from 5+ weekly outages to zero. Remote, GMT-3.',
+      es: 'Tech Lead, Arquitecto de Software y Senior Full-Stack (Angular, NestJS, Node.js). Llevé una plataforma crítica de 5+ caídas semanales a cero. Abierto a 100 % remoto, GMT-3.',
+      en: 'Tech Lead, Software Architect and Senior Full-Stack (Angular, NestJS, Node.js). Took a mission-critical platform from 5+ weekly outages to zero. Open to fully remote, GMT-3.',
     } satisfies Localized,
   },
 };

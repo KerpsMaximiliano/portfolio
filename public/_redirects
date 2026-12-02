@@ -11,3 +11,5 @@
 /experiencias           /experiencia/    301
 /servicios/*            /                301
 /servicios              /                301
+# Sitemap alias: @astrojs/sitemap emits sitemap-index.xml.
+/sitemap.xml            /sitemap-index.xml    301

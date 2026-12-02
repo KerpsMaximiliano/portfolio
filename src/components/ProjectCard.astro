@@ -15,7 +15,7 @@ import ConfidentialCover from './ConfidentialCover.astro';
 import { t } from '../i18n/ui';
 import { paths } from '../i18n/paths';
 import { industries } from '../data/industries';
-import { projectImages, WIDTHS } from '../lib/images';
+import { projectImages, screenshotAlt, WIDTHS } from '../lib/images';
 import { periodLabel, experienceById, listedIds, cardChips } from '../lib/derive';
 import type { Project } from '../data/projects';
 import { shortOf } from '../data/experience';
@@ -62,7 +62,7 @@ const chips = cardChips(listedIds(p.tech), lang, p.versions);
           fallbackFormat="webp"
           widths={WIDTHS}
           sizes={sizes}
-          alt=""
+          alt={screenshotAlt(p.slug, 0, lang)}
           loading={priority ? 'eager' : 'lazy'}
           fetchpriority={priority ? 'high' : 'auto'}
           decoding="async"

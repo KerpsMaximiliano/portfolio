@@ -307,7 +307,7 @@ export const orgNoun = (exps: Experience[], lang: Lang): string => {
   return lang === 'es' ? 'Empresas' : 'Companies';
 };
 
-export const modeLabel = (exp: Experience, lang: Lang) =>
+export const modeLabel = (exp: Experience, lang: Lang): string =>
   exp.modeNote ? `${MODE_LABEL[exp.mode][lang]}: ${exp.modeNote[lang]}` : MODE_LABEL[exp.mode][lang];
 
 /**
@@ -397,13 +397,13 @@ export const companyStats = (
   const clients = new Set(ps.map((p) => p.client)).size;
   const candidates: Array<Stat | undefined> = [
     withHeader ? { label: L.duration, value: durationLabel(months(exp.start, exp.end), lang) } : undefined,
-    withHeader ? { label: L.mode, value: MODE_LABEL[exp.mode][lang] } : undefined,
+    withHeader ? { label: L.mode, value: modeLabel(exp, lang) } : undefined,
     exp.team ? { label: L.team, value: exp.team[lang] } : undefined,
     countOrName(ps.length, () => titleOf(ps[0]!, lang), { one: L.project, many: L.projects }, () => projectHref(ps[0]!.slug)),
     countOrName(inds.length, () => industryNames[inds[0]!][lang], { one: L.industry, many: L.industries }),
     countOrName(frameworks.length, () => techName(getTech(frameworks[0]!), lang), { one: L.framework, many: L.frameworks }),
     clients > 1 ? { label: L.clients, value: String(clients) } : undefined,
-    withHeader ? undefined : { label: L.mode, value: MODE_LABEL[exp.mode][lang] },
+    withHeader ? undefined : { label: L.mode, value: modeLabel(exp, lang) },
   ];
   return fitStats(candidates.filter((s): s is Stat => Boolean(s)));
 };

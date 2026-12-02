@@ -89,6 +89,7 @@ const entries: Experience[] = [
     end: null,
     place: { es: 'Santa Fe, Argentina', en: 'Santa Fe, Argentina' },
     mode: 'onsite',
+    modeNote: { es: 'por cliente · abierto a 100 % remoto', en: 'for current client · open to fully remote' },
     confidential: true,
     context: {
       es: 'Proveedor de la Bolsa de Comercio de Rosario (BCR) para MUVIN, plataforma crítica que gestiona cupos y Cartas de Porte Electrónicas (CPE) de cereales, fertilizantes y porcinos.',
